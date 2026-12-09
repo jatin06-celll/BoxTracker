@@ -1,0 +1,84 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthSplitPage } from '../src/features/auth/AuthSplitPage';
+import { AppShell } from '../src/layouts/AppShell';
+import { Button, Input, EmptyState, ErrorState } from '../src/components/ui';
+
+vi.mock('../src/features/auth/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: 'u1', name: 'Jatin Pathak', email: 'jatin@example.com' },
+    isAuthenticated: true,
+    isBootstrapping: false,
+    login: vi.fn().mockResolvedValue({}),
+    register: vi.fn().mockResolvedValue({}),
+    logout: vi.fn().mockResolvedValue({})
+  })
+}));
+
+function renderWithProviders(ui, initialEntries = ['/']) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } }
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe('BoxTracker Frontend UI & Navigation', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('renders AuthSplitPage with Sign In and Sign Up panels and validates empty submit', async () => {
+    renderWithProviders(<AuthSplitPage initialMode="signin" />, ['/login']);
+
+    const signinPanel = screen.getByTestId('signin-panel');
+    expect(signinPanel).toBeInTheDocument();
+    expect(screen.getByTestId('signup-panel')).toBeInTheDocument();
+
+    const signInBtn = within(signinPanel).getByRole('button', { name: /sign in/i });
+    fireEvent.click(signInBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/enter a valid email address/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders AppShell with top navigation bar and main workspace links', () => {
+    renderWithProviders(
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<div>Workspace Content</div>} />
+        </Route>
+      </Routes>
+    );
+
+    expect(screen.getByRole('navigation', { name: /main navigation/i })).toBeInTheDocument();
+    expect(screen.getByText('BoxTracker')).toBeInTheDocument();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.getByText('Tracked Emails')).toBeInTheDocument();
+    expect(screen.getByText('Analytics')).toBeInTheDocument();
+    expect(screen.getByText('AI Assistant')).toBeInTheDocument();
+    expect(screen.getByText('Workspace Content')).toBeInTheDocument();
+  });
+
+  it('renders reusable UI primitives (Button, Input, EmptyState, ErrorState)', () => {
+    render(
+      <div>
+        <Button>Send Email</Button>
+        <Input label="Subject" placeholder="Q1 Update" error="Required" />
+        <EmptyState title="No emails yet" description="Send your first email." />
+        <ErrorState title="Failed to load" message="Network error" />
+      </div>
+    );
+
+    expect(screen.getByRole('button', { name: 'Send Email' })).toBeInTheDocument();
+    expect(screen.getByText('Required')).toBeInTheDocument();
+    expect(screen.getByText('No emails yet')).toBeInTheDocument();
+    expect(screen.getByText('Failed to load')).toBeInTheDocument();
+  });
+});

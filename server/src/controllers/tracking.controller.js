@@ -1,0 +1,80 @@
+import {
+  getEmailTrackingSummary,
+  listTrackingEvents,
+  recordOpenEvent,
+  resolveAndRecordClickEvent,
+  TRANSPARENT_GIF_BUFFER
+} from '../modules/tracking/tracking.service.js';
+
+export async function handleOpenPixel(req, res) {
+  try {
+    await recordOpenEvent({
+      openToken: req.params.openToken,
+      userAgent: req.get('user-agent'),
+      referer: req.get('referer'),
+      ip: req.ip,
+      method: req.method
+    });
+  } catch {
+    // Always return the 1x1 pixel cleanly to email clients
+  }
+
+  res.set({
+    'Content-Type': 'image/gif',
+    'Content-Length': String(TRANSPARENT_GIF_BUFFER.length),
+    'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+    Pragma: 'no-cache',
+    Expires: '0'
+  });
+  res.status(200).send(TRANSPARENT_GIF_BUFFER);
+}
+
+export async function handleClickRedirect(req, res, next) {
+  try {
+    const dnsLookup = req.app.locals.trackingDeps?.dnsLookup || req.app.locals.smtpDeps?.dnsLookup;
+    const { destinationUrl } = await resolveAndRecordClickEvent({
+      openToken: req.params.openToken,
+      linkId: req.params.linkId,
+      userAgent: req.get('user-agent'),
+      referer: req.get('referer'),
+      ip: req.ip,
+      method: req.method,
+      dnsLookup
+    });
+
+    res.redirect(302, destinationUrl);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getTrackingEventsHandler(req, res, next) {
+  try {
+    const result = await listTrackingEvents(req.user.id, {
+      page: req.query.page,
+      limit: req.query.limit,
+      eventType: typeof req.query.eventType === 'string' ? req.query.eventType : undefined,
+      classification: typeof req.query.classification === 'string' ? req.query.classification : undefined,
+      emailId: typeof req.query.emailId === 'string' ? req.query.emailId : undefined
+    });
+
+    res.status(200).json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getEmailTrackingHandler(req, res, next) {
+  try {
+    const result = await getEmailTrackingSummary(req.params.id, req.user.id);
+    res.status(200).json({
+      success: true,
+      data: result
+    });
+  } catch (err) {
+    next(err);
+  }
+}
