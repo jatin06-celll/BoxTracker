@@ -65,7 +65,7 @@ export function hashIp(ip) {
   return crypto.createHash('sha256').update(ip || '').digest('hex').slice(0, 16);
 }
 
-function resolveCookieSameSite(env) {
+export function resolveCookieSameSite(env) {
   if (env.NODE_ENV !== 'production') return 'lax';
   try {
     const feOrigin = new URL(env.FRONTEND_URL).origin;

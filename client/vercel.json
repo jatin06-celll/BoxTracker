@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://boxtracker.onrender.com/api/:path*"
+    },
+    {
+      "source": "/t/:path*",
+      "destination": "https://boxtracker.onrender.com/t/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

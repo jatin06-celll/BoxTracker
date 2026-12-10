@@ -1,3 +1,4 @@
+import { resolveCookieSameSite } from '../utils/authTokens.js';
 import { isGmailConfigured } from '../modules/gmail/gmail.oauth.js';
 import {
   createGmailConnectSession,
@@ -27,7 +28,7 @@ export function connectGmail(req, res, next) {
     res.cookie(GMAIL_STATE_COOKIE, nonce, {
       httpOnly: true,
       secure: env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: resolveCookieSameSite(env),
       path: '/api/v1/integrations/gmail/callback',
       maxAge: 10 * 60 * 1000
     });
@@ -49,7 +50,7 @@ export async function gmailCallback(req, res) {
   res.clearCookie(GMAIL_STATE_COOKIE, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: resolveCookieSameSite(env),
     path: '/api/v1/integrations/gmail/callback'
   });
 
