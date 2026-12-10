@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ConnectedAccount, Email, Recipient } from '../../models/index.js';
+import { ConnectedAccount, Email, Recipient, TrackingEvent } from '../../models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { findOwnedById, findOwnedMany } from '../../utils/tenantScope.js';
 import { injectTrackingIntoHtml, prepareTrackedLinks } from '../tracking/tracking.service.js';
@@ -242,30 +242,62 @@ export async function listEmailHistory(userId, { page = 1, limit = 20, status, s
   ]);
 
   const emailIds = emails.map((e) => e._id);
-  const recipientSummaries = emailIds.length
-    ? await Recipient.aggregate([
-        { $match: { userId: emails[0].userId, emailId: { $in: emailIds } } },
-        {
-          $group: {
-            _id: '$emailId',
-            totalRecipients: { $sum: 1 },
-            sentCount: {
-              $sum: { $cond: [{ $eq: ['$deliveryStatus', 'sent'] }, 1, 0] }
-            },
-            failedCount: {
-              $sum: { $cond: [{ $eq: ['$deliveryStatus', 'failed'] }, 1, 0] }
-            },
-            recipientEmails: { $push: '$recipientEmail' }
+  const [recipientSummaries, trackingSummaries] = emailIds.length
+    ? await Promise.all([
+        Recipient.aggregate([
+          { $match: { userId: emails[0].userId, emailId: { $in: emailIds } } },
+          {
+            $group: {
+              _id: '$emailId',
+              totalRecipients: { $sum: 1 },
+              sentCount: {
+                $sum: { $cond: [{ $eq: ['$deliveryStatus', 'sent'] }, 1, 0] }
+              },
+              failedCount: {
+                $sum: { $cond: [{ $eq: ['$deliveryStatus', 'failed'] }, 1, 0] }
+              },
+              recipientEmails: { $push: '$recipientEmail' }
+            }
           }
-        }
+        ]),
+        TrackingEvent.aggregate([
+          { $match: { userId: emails[0].userId, emailId: { $in: emailIds } } },
+          {
+            $group: {
+              _id: '$emailId',
+              openCount: {
+                $sum: {
+                  $cond: [
+                    {
+                      $and: [
+                        { $eq: ['$eventType', 'open'] },
+                        { $ne: ['$classification', 'bot_or_scanner'] }
+                      ]
+                    },
+                    1,
+                    0
+                  ]
+                }
+              },
+              totalOpenHits: {
+                $sum: { $cond: [{ $eq: ['$eventType', 'open'] }, 1, 0] }
+              },
+              clickCount: {
+                $sum: { $cond: [{ $eq: ['$eventType', 'click'] }, 1, 0] }
+              }
+            }
+          }
+        ])
       ])
-    : [];
+    : [[], []];
 
   const summaryMap = new Map(recipientSummaries.map((s) => [String(s._id), s]));
+  const trackingMap = new Map(trackingSummaries.map((t) => [String(t._id), t]));
 
   const items = emails.map((emailDoc) => {
     const json = emailDoc.toJSON();
     const summary = summaryMap.get(json.id);
+    const tracking = trackingMap.get(json.id);
     return {
       ...json,
       recipientSummary: summary
@@ -280,6 +312,17 @@ export async function listEmailHistory(userId, { page = 1, limit = 20, status, s
             sentCount: 0,
             failedCount: 0,
             recipientEmails: []
+          },
+      trackingSummary: tracking
+        ? {
+            openCount: tracking.openCount,
+            totalOpenHits: tracking.totalOpenHits,
+            clickCount: tracking.clickCount
+          }
+        : {
+            openCount: 0,
+            totalOpenHits: 0,
+            clickCount: 0
           }
     };
   });

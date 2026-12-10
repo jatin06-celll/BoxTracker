@@ -61,8 +61,10 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.getByText('BoxTracker')).toBeInTheDocument();
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
     expect(screen.getByText('Tracked Emails')).toBeInTheDocument();
-    expect(screen.getByText('Analytics')).toBeInTheDocument();
     expect(screen.getByText('AI Assistant')).toBeInTheDocument();
+    expect(screen.getByText('Settings')).toBeInTheDocument();
+    expect(screen.queryByText('Analytics')).not.toBeInTheDocument();
+    expect(screen.queryByText('Connected Accounts')).not.toBeInTheDocument();
     expect(screen.getByText('Workspace Content')).toBeInTheDocument();
   });
 

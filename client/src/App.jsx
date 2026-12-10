@@ -1,8 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AccountsPage } from './features/accounts/AccountsPage';
 import { AIAssistantPage } from './features/ai-assistant/AIAssistantPage';
-import { AnalyticsPage } from './features/analytics/AnalyticsPage';
 import { AuthProvider } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
@@ -35,8 +33,8 @@ export function AppRoutes() {
           <Route index element={<DashboardPage />} />
           <Route path="/compose" element={<ComposePage />} />
           <Route path="/tracking" element={<TrackingPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
-          <Route path="/accounts" element={<AccountsPage />} />
+          <Route path="/analytics" element={<Navigate to="/" replace />} />
+          <Route path="/accounts" element={<Navigate to="/settings" replace />} />
           <Route path="/ai" element={<AIAssistantPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/profile" element={<SettingsPage />} />

@@ -185,11 +185,6 @@ export function ComposePage() {
       )
     },
     {
-      key: 'provider',
-      header: 'Provider',
-      render: (row) => <Badge variant="neutral">{row.provider}</Badge>
-    },
-    {
       key: 'status',
       header: 'Status',
       render: (row) => <Badge variant={STATUS_BADGE[row.status] || 'neutral'}>{row.status}</Badge>

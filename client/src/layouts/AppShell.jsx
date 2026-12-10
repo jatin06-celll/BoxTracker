@@ -1,9 +1,7 @@
 import {
   Activity,
-  BarChart3,
   ChevronDown,
   LayoutDashboard,
-  Link2,
   LogOut,
   Mail,
   Menu,
@@ -23,8 +21,6 @@ const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/compose', label: 'Compose', icon: PenSquare },
   { to: '/tracking', label: 'Tracked Emails', icon: Activity },
-  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/accounts', label: 'Connected Accounts', icon: Link2 },
   { to: '/ai', label: 'AI Assistant', icon: Sparkles },
   { to: '/settings', label: 'Settings', icon: Settings }
 ];

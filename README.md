@@ -6,7 +6,7 @@ BoxTracker enables users to connect Gmail (OAuth 2.0) and custom SMTP accounts, 
 
 ---
 
-## Demo Account (For Evaluators & Reviewers)
+## Demo Account (For Review)
 
 You can sign in immediately using the pre-seeded demo workspace (or register your own account and click **Load Demo Data** on the Dashboard):
 
@@ -14,7 +14,6 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
 |---|---|
 | **Email** | `demo@boxtracker.app` |
 | **Password** | `DemoUser123!` |
-| **Timezone** | `Asia/Kolkata` (IST) |
 
 > To (re)seed this demo user in any fresh MongoDB database:
 > ```bash

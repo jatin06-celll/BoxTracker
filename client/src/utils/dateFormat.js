@@ -23,3 +23,20 @@ export function formatDateTime(value, timezone = DEFAULT_TIMEZONE) {
     return date.toLocaleString('en-IN', { ...options, timeZone: DEFAULT_TIMEZONE });
   }
 }
+
+/**
+ * Formats a timestamp as a concise relative duration (e.g., "3 hrs ago", "2 days ago").
+ */
+export function formatRelativeSent(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  const diffMs = Math.max(0, Date.now() - date.getTime());
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins} ${mins === 1 ? 'min' : 'mins'} ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs} ${hrs === 1 ? 'hr' : 'hrs'} ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { updateMeRequest } from '../../api/auth.api';
 import { extractApiError } from '../../api/client';
 import { Badge, Button, Input } from '../../components/ui';
+import { AccountsPage } from '../accounts/AccountsPage';
 import { useAuth } from '../auth/AuthContext';
 
 export function SettingsPage() {
@@ -46,7 +47,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-8">
       <div>
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-semibold tracking-tight text-ink">Settings &amp; Profile</h1>
@@ -121,6 +122,10 @@ export function SettingsPage() {
           </Button>
         </div>
       </form>
+
+      <div className="border-t border-border pt-6">
+        <AccountsPage />
+      </div>
     </div>
   );
 }
