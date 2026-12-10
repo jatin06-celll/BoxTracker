@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Activity,
   BarChart3,
   Database,
+  Eye,
   Link2,
   Mail,
   MousePointerClick,
@@ -133,19 +133,19 @@ export function DashboardPage() {
     {
       label: `Emails Sent (${range === 'all' ? 'All' : range})`,
       value: overviewQuery.isLoading ? '—' : String(metrics?.totalEmailsSent ?? 0),
-      note: `${metrics?.totalTrackedEmails ?? 0} tracked • ${metrics?.totalDeliveredRecipients ?? 0} delivered`,
+      note: `${metrics?.totalEmailsSent ?? 0} sent • ${metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened`,
       icon: Mail
     },
     {
       label: `Opens (${range === 'all' ? 'All' : range})`,
       value: overviewQuery.isLoading ? '—' : String(metrics?.likelyHumanOpenEvents ?? 0),
-      note: `${metrics?.estimatedOpenRate ?? 0}% of emails opened (${metrics?.recordedOpenEvents ?? 0} total hits)`,
-      icon: Activity
+      note: `${metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened from ${metrics?.totalDeliveredRecipients ?? 0} sent`,
+      icon: Eye
     },
     {
       label: `Clicks (${range === 'all' ? 'All' : range})`,
       value: overviewQuery.isLoading ? '—' : String(metrics?.recordedClickEvents ?? 0),
-      note: `${metrics?.clickThroughRate ?? 0}% of emails clicked`,
+      note: 'Clicked on links',
       icon: MousePointerClick
     },
     {
@@ -197,7 +197,7 @@ export function DashboardPage() {
           {row.eventType === 'click' ? (
             <MousePointerClick className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           ) : (
-            <Activity className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
           )}
           {row.eventType}
         </span>

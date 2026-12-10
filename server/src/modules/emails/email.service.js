@@ -284,6 +284,20 @@ export async function listEmailHistory(userId, { page = 1, limit = 20, status, s
               },
               clickCount: {
                 $sum: { $cond: [{ $eq: ['$eventType', 'click'] }, 1, 0] }
+              },
+              lastOpenedAt: {
+                $max: {
+                  $cond: [
+                    {
+                      $and: [
+                        { $eq: ['$eventType', 'open'] },
+                        { $ne: ['$classification', 'bot_or_scanner'] }
+                      ]
+                    },
+                    '$occurredAt',
+                    null
+                  ]
+                }
               }
             }
           }
@@ -317,12 +331,14 @@ export async function listEmailHistory(userId, { page = 1, limit = 20, status, s
         ? {
             openCount: tracking.openCount,
             totalOpenHits: tracking.totalOpenHits,
-            clickCount: tracking.clickCount
+            clickCount: tracking.clickCount,
+            lastOpenedAt: tracking.lastOpenedAt || null
           }
         : {
             openCount: 0,
             totalOpenHits: 0,
-            clickCount: 0
+            clickCount: 0,
+            lastOpenedAt: null
           }
     };
   });

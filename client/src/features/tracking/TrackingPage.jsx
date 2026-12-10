@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { Mail, MousePointerClick } from 'lucide-react';
+import { Eye, Mail, MousePointer2 } from 'lucide-react';
 import { useState } from 'react';
 import { extractApiError } from '../../api/client';
 import { listEmailsRequest } from '../../api/emails.api';
-import { Badge, Table } from '../../components/ui';
+import { getEmailTrackingSummaryRequest } from '../../api/tracking.api';
+import { Badge, Button, LoadingState, Modal, Table } from '../../components/ui';
 import { formatDateTime, formatRelativeSent } from '../../utils/dateFormat';
 
 export function TrackingPage() {
   const [search, setSearch] = useState('');
+  const [selectedEmail, setSelectedEmail] = useState(null);
 
   const emailsQuery = useQuery({
     queryKey: ['tracked-emails-list', search],
@@ -19,51 +21,94 @@ export function TrackingPage() {
       })
   });
 
+  const timelineQuery = useQuery({
+    queryKey: ['email-activity-timeline', selectedEmail?.id],
+    queryFn: () => getEmailTrackingSummaryRequest(selectedEmail.id),
+    enabled: Boolean(selectedEmail?.id)
+  });
+
+  const timelineEvents = (timelineQuery.data?.events || []).filter(
+    (ev) => ev.classification !== 'bot_or_scanner'
+  );
+
   const columns = [
     {
       key: 'subject',
       header: 'Email / Recipient',
       render: (row) => (
-        <div>
+        <button
+          type="button"
+          onClick={() => setSelectedEmail(row)}
+          className="group text-left"
+        >
           <div className="flex items-center gap-2">
             <Mail className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-            <span className="font-medium text-ink">{row.subject || 'Untitled Email'}</span>
+            <span className="font-medium text-ink group-hover:text-accent">
+              {row.subject || 'Untitled Email'}
+            </span>
             {row.isDemo && <Badge variant="warning">DEMO</Badge>}
           </div>
           <p className="mt-0.5 pl-5 text-[11px] text-ink-muted">
             {(row.recipientSummary?.recipientEmails || []).join(', ') || '—'}
           </p>
-        </div>
+        </button>
       )
     },
     {
-      key: 'openStatus',
+      key: 'status',
       header: 'Status',
       render: (row) => {
         const openCount = row.trackingSummary?.openCount ?? 0;
+        const clickCount = row.trackingSummary?.clickCount ?? 0;
+        if (clickCount > 0) {
+          return (
+            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-700">
+              Clicked
+            </span>
+          );
+        }
         if (openCount > 0) {
           return (
-            <Badge variant="success" className="rounded-full px-2.5 py-0.5">
-              Opened {openCount}x
-            </Badge>
+            <span className="inline-flex items-center rounded-full border border-slate-900 bg-slate-900 px-3 py-0.5 text-xs font-medium text-white">
+              Opened
+            </span>
           );
         }
         return (
-          <Badge variant="neutral" className="rounded-full px-2.5 py-0.5">
-            Unopened
-          </Badge>
+          <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-0.5 text-xs font-medium text-slate-700">
+            Sent
+          </span>
         );
       }
     },
     {
-      key: 'clicks',
-      header: 'Clicks',
+      key: 'engagement',
+      header: 'Engagement',
       render: (row) => {
+        const openCount = row.trackingSummary?.openCount ?? 0;
         const clickCount = row.trackingSummary?.clickCount ?? 0;
         return (
-          <span className="inline-flex items-center gap-1 text-xs text-ink-secondary">
-            <MousePointerClick className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-            {clickCount > 0 ? `${clickCount}x` : '—'}
+          <div className="inline-flex items-center gap-3 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink">
+            <span className="inline-flex items-center gap-1" title="Opens">
+              <Eye className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+              {openCount}
+            </span>
+            <span className="inline-flex items-center gap-1" title="Clicks">
+              <MousePointer2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+              {clickCount}
+            </span>
+          </div>
+        );
+      }
+    },
+    {
+      key: 'lastOpenedAt',
+      header: 'Last Opened',
+      render: (row) => {
+        const lastOpenedAt = row.trackingSummary?.lastOpenedAt;
+        return (
+          <span className="text-xs text-ink">
+            {lastOpenedAt ? formatDateTime(lastOpenedAt) : '-'}
           </span>
         );
       }
@@ -80,13 +125,16 @@ export function TrackingPage() {
     }
   ];
 
+  const recipientLabel =
+    (selectedEmail?.recipientSummary?.recipientEmails || []).join(', ') || selectedEmail?.subject || '';
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-ink">Tracked Emails</h1>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Track delivery, open counts, and link clicks across your sent emails.
+            Click any email subject to inspect its full open and click activity timeline.
           </p>
         </div>
 
@@ -109,6 +157,71 @@ export function TrackingPage() {
         emptyTitle="No tracked emails yet"
         emptyDescription="Send a tracked email from the Composer to see open status and clicks here."
       />
+
+      <Modal
+        open={Boolean(selectedEmail)}
+        onClose={() => setSelectedEmail(null)}
+        title="Activity Timeline"
+        description={recipientLabel}
+        footer={
+          <Button variant="secondary" size="sm" onClick={() => setSelectedEmail(null)}>
+            Close
+          </Button>
+        }
+      >
+        {timelineQuery.isLoading ? (
+          <LoadingState label="Loading activity timeline..." />
+        ) : timelineQuery.isError ? (
+          <p className="text-xs text-red-600">{extractApiError(timelineQuery.error)}</p>
+        ) : !timelineEvents.length ? (
+          <p className="py-4 text-center text-xs text-ink-muted">
+            No opens or clicks recorded for this email yet.
+          </p>
+        ) : (
+          <div className="relative max-h-80 space-y-3 overflow-y-auto pl-2 pr-1">
+            <div
+              className="absolute bottom-4 left-[19px] top-4 w-px bg-border"
+              aria-hidden="true"
+            />
+            {timelineEvents.map((ev) => {
+              const isClick = ev.eventType === 'click';
+              return (
+                <div key={ev.id} className="relative flex items-center gap-3">
+                  <div
+                    className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                      isClick
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-600'
+                        : 'border-blue-200 bg-blue-50 text-blue-600'
+                    }`}
+                  >
+                    {isClick ? (
+                      <MousePointer2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-ink">
+                        {isClick ? 'Click' : 'Open'}
+                      </span>
+                      {ev.destinationUrl && (
+                        <p className="mt-1 truncate font-mono text-[11px] text-ink-muted">
+                          {ev.destinationUrl}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-xs text-ink-muted">
+                      {formatDateTime(ev.occurredAt)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

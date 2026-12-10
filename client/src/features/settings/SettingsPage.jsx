@@ -50,7 +50,7 @@ export function SettingsPage() {
     <div className="mx-auto max-w-4xl space-y-8">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="text-lg font-semibold tracking-tight text-ink">Settings &amp; Profile</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-ink">Profile</h1>
           <Badge variant="neutral">{user?.role || 'user'}</Badge>
         </div>
         <p className="mt-0.5 text-xs text-ink-muted">

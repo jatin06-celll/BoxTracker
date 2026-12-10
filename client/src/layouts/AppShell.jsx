@@ -7,7 +7,6 @@ import {
   Menu,
   PenSquare,
   Search,
-  Settings,
   Sparkles,
   User,
   X
@@ -22,7 +21,7 @@ const NAV_ITEMS = [
   { to: '/compose', label: 'Compose', icon: PenSquare },
   { to: '/tracking', label: 'Tracked Emails', icon: Activity },
   { to: '/ai', label: 'AI Assistant', icon: Sparkles },
-  { to: '/settings', label: 'Settings', icon: Settings }
+  { to: '/profile', label: 'Profile', icon: User }
 ];
 
 export function AppShell() {
@@ -87,15 +86,6 @@ export function AppShell() {
                 Compose
               </Button>
 
-              <Button
-                size="sm"
-                variant="ghost"
-                aria-label="Settings"
-                onClick={() => navigate('/settings')}
-              >
-                <Settings className="h-4 w-4" aria-hidden="true" />
-              </Button>
-
               <Dropdown
                 trigger={
                   <button
@@ -112,9 +102,6 @@ export function AppShell() {
                   </button>
                 }
                 items={[
-                  { label: 'Profile', icon: User, onClick: () => navigate('/profile') },
-                  { label: 'Settings', icon: Settings, onClick: () => navigate('/settings') },
-                  { divider: true },
                   { label: 'Sign out', icon: LogOut, danger: true, onClick: handleLogout }
                 ]}
               />
