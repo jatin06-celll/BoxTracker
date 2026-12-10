@@ -66,13 +66,13 @@ export async function gmailCallback(req, res) {
       oauthClient
     );
 
-    const redirectUrl = `${env.FRONTEND_URL}/accounts?gmail=connected&email=${encodeURIComponent(
+    const redirectUrl = `${env.FRONTEND_URL}/?gmail=connected&email=${encodeURIComponent(
       account.emailAddress
     )}`;
     res.redirect(302, redirectUrl);
   } catch (err) {
     const reason = encodeURIComponent(err.code || 'OAUTH_FAILED');
-    res.redirect(302, `${env.FRONTEND_URL}/accounts?gmail=error&reason=${reason}`);
+    res.redirect(302, `${env.FRONTEND_URL}/?gmail=error&reason=${reason}`);
   }
 }
 

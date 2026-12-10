@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Database, Link2, Mail, MousePointerClick, PenSquare, Trash2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getAnalyticsOverviewRequest } from '../../api/analytics.api';
 import { extractApiError } from '../../api/client';
 import {
@@ -24,7 +24,12 @@ const STATUS_BADGE = {
 export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
+
+  const gmailStatus = searchParams.get('gmail');
+  const gmailEmail = searchParams.get('email');
+  const gmailReason = searchParams.get('reason');
 
   const overviewQuery = useQuery({
     queryKey: ['analytics-overview', '30d'],
@@ -71,15 +76,15 @@ export function DashboardPage() {
       icon: Mail
     },
     {
-      label: 'Estimated Open Rate',
-      value: overviewQuery.isLoading ? '—' : `${metrics?.estimatedOpenRate ?? 0}%`,
-      note: `${metrics?.recordedOpenEvents ?? 0} recorded open events`,
+      label: 'Opens (30d)',
+      value: overviewQuery.isLoading ? '—' : String(metrics?.likelyHumanOpenEvents ?? 0),
+      note: `${metrics?.estimatedOpenRate ?? 0}% of emails opened (${metrics?.recordedOpenEvents ?? 0} total hits)`,
       icon: Activity
     },
     {
-      label: 'Recorded Clicks (30d)',
+      label: 'Clicks (30d)',
       value: overviewQuery.isLoading ? '—' : String(metrics?.recordedClickEvents ?? 0),
-      note: `${metrics?.clickThroughRate ?? 0}% CTR`,
+      note: `${metrics?.clickThroughRate ?? 0}% of emails clicked`,
       icon: MousePointerClick
     },
     {
@@ -129,6 +134,32 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      {gmailStatus === 'connected' && (
+        <div className="flex items-center justify-between rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+          <span>
+            Gmail account <strong>{gmailEmail || ''}</strong> connected successfully.
+          </span>
+          <button
+            type="button"
+            onClick={() => setSearchParams({}, { replace: true })}
+            className="font-medium underline hover:no-underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {gmailStatus === 'error' && (
+        <div className="flex items-center justify-between rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800">
+          <span>Gmail connection failed ({gmailReason || 'OAUTH_FAILED'}). Please try again.</span>
+          <button
+            type="button"
+            onClick={() => setSearchParams({}, { replace: true })}
+            className="font-medium underline hover:no-underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
