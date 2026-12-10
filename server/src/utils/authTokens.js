@@ -65,17 +65,29 @@ export function hashIp(ip) {
   return crypto.createHash('sha256').update(ip || '').digest('hex').slice(0, 16);
 }
 
+function resolveCookieSameSite(env) {
+  if (env.NODE_ENV !== 'production') return 'lax';
+  try {
+    const feOrigin = new URL(env.FRONTEND_URL).origin;
+    const apiOrigin = new URL(env.TRACKING_BASE_URL).origin;
+    return feOrigin !== apiOrigin ? 'none' : 'lax';
+  } catch {
+    return 'lax';
+  }
+}
+
 /**
  * Sets HttpOnly refresh cookie and readable CSRF double-submit cookie.
  */
 export function setAuthCookies(res, { refreshToken, csrfToken, env }) {
   const isProduction = env.NODE_ENV === 'production';
+  const sameSite = resolveCookieSameSite(env);
   const maxAgeMs = env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000;
 
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: 'lax',
+    sameSite,
     path: '/api/v1/auth',
     maxAge: maxAgeMs
   });
@@ -83,7 +95,7 @@ export function setAuthCookies(res, { refreshToken, csrfToken, env }) {
   res.cookie(CSRF_COOKIE_NAME, csrfToken, {
     httpOnly: false,
     secure: isProduction,
-    sameSite: 'lax',
+    sameSite,
     path: '/',
     maxAge: maxAgeMs
   });
@@ -94,18 +106,19 @@ export function setAuthCookies(res, { refreshToken, csrfToken, env }) {
  */
 export function clearAuthCookies(res, env) {
   const isProduction = env.NODE_ENV === 'production';
+  const sameSite = resolveCookieSameSite(env);
 
   res.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     secure: isProduction,
-    sameSite: 'lax',
+    sameSite,
     path: '/api/v1/auth'
   });
 
   res.clearCookie(CSRF_COOKIE_NAME, {
     httpOnly: false,
     secure: isProduction,
-    sameSite: 'lax',
+    sameSite,
     path: '/'
   });
 }
