@@ -81,7 +81,7 @@ export function DashboardPage() {
 
   const recentActivityQuery = useQuery({
     queryKey: ['dashboard-recent-activity'],
-    queryFn: () => listTrackingEventsRequest({ page: 1, limit: 8 }),
+    queryFn: () => listTrackingEventsRequest({ page: 1, limit: 8, classification: 'likely_human' }),
     refetchInterval: 15000
   });
 
@@ -139,19 +139,19 @@ export function DashboardPage() {
     {
       label: `Emails Sent (${range === 'all' ? 'All' : range})`,
       value: overviewQuery.isLoading ? '—' : String(metrics?.totalEmailsSent ?? 0),
-      note: `${metrics?.totalEmailsSent ?? 0} sent • ${metrics?.uniqueRecipientsOpened ?? metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened`,
+      note: `${metrics?.totalEmailsSent ?? 0} sent • ${metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened`,
       icon: Mail
     },
     {
       label: `Opens (${range === 'all' ? 'All' : range})`,
-      value: overviewQuery.isLoading ? '—' : String(metrics?.recordedOpenEvents ?? 0),
-      note: `${metrics?.uniqueRecipientsOpened ?? metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened of ${metrics?.totalDeliveredRecipients ?? 0} sent (${metrics?.likelyHumanOpenEvents ?? 0} direct, ${metrics?.proxyOrBotOpenEvents ?? 0} proxy/bot)`,
+      value: overviewQuery.isLoading ? '—' : String(metrics?.likelyHumanOpenEvents ?? 0),
+      note: `${metrics?.uniqueRecipientsOpenedLikelyHuman ?? 0} opened of ${metrics?.totalDeliveredRecipients ?? 0} sent (${metrics?.proxyOrBotOpenEvents ?? 0} proxy/bot filtered)`,
       icon: Eye
     },
     {
       label: `Clicks (${range === 'all' ? 'All' : range})`,
-      value: overviewQuery.isLoading ? '—' : String(metrics?.recordedClickEvents ?? 0),
-      note: `${metrics?.uniqueRecipientsClicked ?? 0} clicked (${metrics?.likelyHumanClickEvents ?? 0} direct)`,
+      value: overviewQuery.isLoading ? '—' : String(metrics?.likelyHumanClickEvents ?? 0),
+      note: `${metrics?.uniqueRecipientsClicked ?? 0} clicked (${metrics?.recordedClickEvents ?? 0} total hits)`,
       icon: MousePointerClick
     },
     {
@@ -461,7 +461,7 @@ export function DashboardPage() {
           <div>
             <h2 className="text-sm font-semibold text-ink">Engagement Over Time</h2>
             <p className="text-xs text-ink-muted">
-              Daily emails sent, recorded opens, and recorded clicks.
+              Daily emails sent, likely human opens, and likely human clicks.
             </p>
           </div>
         </div>
@@ -490,7 +490,7 @@ export function DashboardPage() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="recordedOpens"
+                  dataKey="likelyHumanOpens"
                   name="Opens"
                   stroke="#10B981"
                   fill="#D1FAE5"
@@ -498,8 +498,8 @@ export function DashboardPage() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="recordedClicks"
-                  name="Recorded Clicks"
+                  dataKey="likelyHumanClicks"
+                  name="Clicks"
                   stroke="#F59E0B"
                   fill="#FEF3C7"
                   strokeWidth={2}

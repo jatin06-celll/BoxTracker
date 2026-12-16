@@ -120,12 +120,13 @@ export async function getAnalyticsOverview(userId: string, query: DateBoundsInpu
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'open',
-      classification: { $ne: 'bot_or_scanner' },
+      classification: 'likely_human',
       ...eventDateMatch
     }),
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'click',
+      classification: 'likely_human',
       ...eventDateMatch
     }),
     Email.aggregate([
