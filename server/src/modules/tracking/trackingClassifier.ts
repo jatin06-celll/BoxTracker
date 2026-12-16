@@ -16,7 +16,7 @@ const PROXY_OR_MPP_PATTERNS = [
   { pattern: /AppleMail|Mail\/\d+/i, reason: 'Apple Mail Privacy Protection / proxy' }
 ];
 
-const IMMEDIATE_SCAN_WINDOW_MS = 1500;
+const IMMEDIATE_SCAN_WINDOW_MS = 10000;
 
 export interface ClassifyTrackingInput {
   userAgent?: string;

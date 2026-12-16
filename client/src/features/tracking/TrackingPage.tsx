@@ -204,9 +204,31 @@ export function TrackingPage() {
 
                   <div className="flex flex-1 items-center justify-between gap-3 rounded-lg border border-border bg-surface px-3.5 py-2.5">
                     <div className="min-w-0">
-                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-ink">
-                        {isClick ? 'Click' : 'Open'}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-ink">
+                          {isClick ? 'Click' : 'Open'}
+                        </span>
+                        <Badge
+                          variant={
+                            ev.classification === 'likely_human'
+                              ? 'success'
+                              : ev.classification === 'proxy_or_mpp'
+                                ? 'warning'
+                                : 'neutral'
+                          }
+                        >
+                          {ev.classification === 'likely_human'
+                            ? 'Direct'
+                            : ev.classification === 'proxy_or_mpp'
+                              ? 'Proxy / MPP'
+                              : 'Unknown'}
+                        </Badge>
+                      </div>
+                      {ev.classificationReason && (
+                        <p className="mt-1 truncate text-[11px] text-ink-muted">
+                          {ev.classificationReason}
+                        </p>
+                      )}
                       {ev.destinationUrl && (
                         <p className="mt-1 truncate font-mono text-[11px] text-ink-muted">
                           {ev.destinationUrl}
