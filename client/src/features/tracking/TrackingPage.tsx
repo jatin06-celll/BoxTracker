@@ -29,7 +29,7 @@ export function TrackingPage() {
   });
 
   const timelineEvents: TrackingEventItem[] = (timelineQuery.data?.events || []).filter(
-    (ev: TrackingEventItem) => ev.classification === 'likely_human'
+    (ev: TrackingEventItem) => ev.classification !== 'bot_or_scanner'
   );
 
   const columns: TableColumn<EmailItem>[] = [
