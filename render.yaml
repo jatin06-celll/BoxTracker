@@ -5,7 +5,7 @@ services:
     name: boxtracker
     runtime: node
     plan: free
-    buildCommand: npm --prefix client install && npm --prefix client run build && npm --prefix server install --omit=dev
+    buildCommand: npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install --include=dev && npm --prefix server run build
     startCommand: npm --prefix server start
     healthCheckPath: /api/v1/health
     envVars:
