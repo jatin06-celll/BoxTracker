@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "description": "BoxTracker Express.js backend (Modular Monolith)",
-  "main": "src/server.js",
+  "main": "dist/server.js",
   "scripts": {
-    "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
-    "seed:demo": "node src/scripts/seedDemoUser.js",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "seed:demo": "tsx src/scripts/seedDemoUser.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -26,9 +28,19 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/supertest": "^7.2.1",
     "mongodb-memory-server": "^10.1.4",
     "nodemon": "^3.1.9",
     "supertest": "^7.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
     "vitest": "^2.1.8"
   }
 }
