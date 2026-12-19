@@ -2,13 +2,24 @@ import type { NextFunction, Request, Response } from 'express';
 import { resolveCookieSameSite } from '../utils/authTokens.js';
 import { isGmailConfigured } from '../modules/gmail/gmail.oauth.js';
 import {
+  buildGmailLaunchUrl,
   createGmailConnectSession,
   disconnectGmailAccount,
   ensureFreshGmailAccessToken,
   GMAIL_STATE_COOKIE,
   handleGmailOAuthCallback,
-  listGmailAccounts
+  listGmailAccounts,
+  verifyGmailOAuthLaunchToken
 } from '../modules/gmail/gmail.service.js';
+
+function gmailStateCookieOptions(env: any, sameSite: 'lax' | 'none') {
+  return {
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite,
+    path: '/api/v1/integrations/gmail/callback'
+  };
+}
 
 export function getGmailConfigStatus(req: Request, res: Response) {
   const env = req.app.locals.env;
@@ -25,21 +36,40 @@ export function connectGmail(req: Request, res: Response, next: NextFunction) {
     const env = req.app.locals.env;
     const oauthClient = req.app.locals.gmailOAuthClient;
     const { authUrl, nonce } = createGmailConnectSession(req.user!.id, env, oauthClient);
+    const launchUrl = buildGmailLaunchUrl(req.user!.id, env);
 
     res.cookie(GMAIL_STATE_COOKIE, nonce, {
-      httpOnly: true,
-      secure: env.NODE_ENV === 'production',
-      sameSite: resolveCookieSameSite(env),
-      path: '/api/v1/integrations/gmail/callback',
+      ...gmailStateCookieOptions(env, resolveCookieSameSite(env)),
       maxAge: 10 * 60 * 1000
     });
 
     res.status(200).json({
       success: true,
-      data: { authUrl }
+      data: { authUrl, launchUrl }
     });
   } catch (err) {
     next(err);
+  }
+}
+
+export function startGmailOAuth(req: Request, res: Response) {
+  const env = req.app.locals.env;
+  const oauthClient = req.app.locals.gmailOAuthClient;
+
+  try {
+    const token = typeof req.query.token === 'string' ? req.query.token : '';
+    const userId = verifyGmailOAuthLaunchToken(token, env);
+    const { authUrl, nonce } = createGmailConnectSession(userId, env, oauthClient);
+
+    res.cookie(GMAIL_STATE_COOKIE, nonce, {
+      ...gmailStateCookieOptions(env, 'lax'),
+      maxAge: 10 * 60 * 1000
+    });
+
+    res.redirect(302, authUrl);
+  } catch (err: any) {
+    const reason = encodeURIComponent(err.code || 'OAUTH_FAILED');
+    res.redirect(302, `${env.FRONTEND_URL}/?gmail=error&reason=${reason}`);
   }
 }
 
@@ -48,12 +78,7 @@ export async function gmailCallback(req: Request, res: Response) {
   const oauthClient = req.app.locals.gmailOAuthClient;
   const cookieNonce = req.cookies?.[GMAIL_STATE_COOKIE];
 
-  res.clearCookie(GMAIL_STATE_COOKIE, {
-    httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: resolveCookieSameSite(env),
-    path: '/api/v1/integrations/gmail/callback'
-  });
+  res.clearCookie(GMAIL_STATE_COOKIE, gmailStateCookieOptions(env, resolveCookieSameSite(env)));
 
   try {
     const account = await handleGmailOAuthCallback(

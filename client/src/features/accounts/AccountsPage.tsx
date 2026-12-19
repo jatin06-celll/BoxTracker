@@ -73,8 +73,8 @@ export function AccountsPage() {
 
   const connectMutation = useMutation({
     mutationFn: getGmailConnectUrlRequest,
-    onSuccess: ({ authUrl }) => {
-      window.location.assign(authUrl);
+    onSuccess: ({ authUrl, launchUrl }) => {
+      window.location.assign(launchUrl || authUrl);
     },
     onError: (err) => {
       setActionError(extractApiError(err, 'Unable to start Gmail OAuth flow.'));

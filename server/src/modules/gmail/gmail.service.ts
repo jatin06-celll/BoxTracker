@@ -52,6 +52,53 @@ export function createGmailConnectSession(
 }
 
 /**
+ * Creates a short-lived signed launch token so the browser can start OAuth via
+ * a first-party top-level navigation to the callback origin.
+ */
+export function createGmailOAuthLaunchToken(userId: string, env: EnvConfig): string {
+  assertGmailConfigured(env);
+
+  return jwt.sign(
+    { sub: String(userId), purpose: 'gmail_oauth_start' },
+    env.JWT_ACCESS_SECRET,
+    { expiresIn: '2m', issuer: 'boxtracker-api' }
+  );
+}
+
+/**
+ * Verifies the short-lived launch token and returns the authenticated userId.
+ */
+export function verifyGmailOAuthLaunchToken(token: string, env: EnvConfig): string {
+  assertGmailConfigured(env);
+
+  if (!token) {
+    throw new AppError('Missing OAuth launch token.', 400, 'OAUTH_STATE_INVALID');
+  }
+
+  let decoded: any;
+  try {
+    decoded = jwt.verify(token, env.JWT_ACCESS_SECRET, { issuer: 'boxtracker-api' });
+  } catch {
+    throw new AppError('Invalid or expired OAuth launch token.', 400, 'OAUTH_STATE_INVALID');
+  }
+
+  if (decoded.purpose !== 'gmail_oauth_start' || typeof decoded.sub !== 'string' || !decoded.sub) {
+    throw new AppError('Invalid OAuth launch token payload.', 400, 'OAUTH_STATE_INVALID');
+  }
+
+  return decoded.sub;
+}
+
+/**
+ * Builds the first-party OAuth start URL on the same origin as GOOGLE_REDIRECT_URI.
+ */
+export function buildGmailLaunchUrl(userId: string, env: EnvConfig): string {
+  const token = createGmailOAuthLaunchToken(userId, env);
+  const callbackOrigin = new URL(env.GOOGLE_REDIRECT_URI!).origin;
+  return `${callbackOrigin}/api/v1/integrations/gmail/start?token=${encodeURIComponent(token)}`;
+}
+
+/**
  * Verifies the OAuth callback state + cookie nonce, exchanges code for tokens,
  * fetches Google profile, encrypts tokens with AES-256-GCM, and upserts ConnectedAccount.
  */
