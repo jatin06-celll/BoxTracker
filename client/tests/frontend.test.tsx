@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthSplitPage } from '../src/features/auth/AuthSplitPage';
+import { LandingPage } from '../src/features/landing/LandingPage';
 import { AppShell } from '../src/layouts/AppShell';
 import { Button, Input, EmptyState, ErrorState } from '../src/components/ui';
 
@@ -84,5 +85,24 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.getByText('Required')).toBeInTheDocument();
     expect(screen.getByText('No emails yet')).toBeInTheDocument();
     expect(screen.getByText('Failed to load')).toBeInTheDocument();
+  });
+
+  it('renders LandingPage with slogan and navigates to /login when Try BoxTracker is clicked', () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<div>Login Destination</div>} />
+      </Routes>,
+      ['/']
+    );
+
+    expect(
+      screen.getByRole('heading', { name: /see beyond the send button\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByText('AI-assisted email tracking and analytics.')).toBeInTheDocument();
+    expect(screen.getByAltText('BoxTracker')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /try boxtracker/i }));
+    expect(screen.getByText('Login Destination')).toBeInTheDocument();
   });
 });

@@ -3,7 +3,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
-  Mail,
   Menu,
   PenSquare,
   Search,
@@ -52,16 +51,20 @@ export function AppShell() {
                 <Menu className="h-4 w-4" />
               </button>
 
-              <NavLink to="/" className="flex items-center gap-2 shrink-0">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-white">
-                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                </div>
-                <span className="text-sm font-semibold tracking-tight text-ink">BoxTracker</span>
+              <NavLink to="/" className="flex items-center shrink-0">
+                <img
+                  src="/boxtracker-logo.jpg"
+                  alt="BoxTracker"
+                  className="h-5 w-auto object-contain mix-blend-multiply"
+                />
+                <span className="sr-only">BoxTracker</span>
               </NavLink>
+            </div>
 
-              <div className="relative ml-2 hidden w-64 lg:block">
+            <div className="hidden flex-1 justify-center px-4 md:flex">
+              <div className="relative w-full max-w-md">
                 <Search
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
                   aria-hidden="true"
                 />
                 <input
@@ -147,11 +150,13 @@ export function AppShell() {
           />
           <aside className="relative z-10 flex w-64 flex-col border-r border-border bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-border px-4">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-white">
-                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                </div>
-                <span className="text-sm font-semibold text-ink">BoxTracker</span>
+              <div className="flex items-center">
+                <img
+                  src="/boxtracker-logo.jpg"
+                  alt="BoxTracker"
+                  className="h-5 w-auto object-contain mix-blend-multiply"
+                />
+                <span className="sr-only">BoxTracker</span>
               </div>
               <button
                 type="button"

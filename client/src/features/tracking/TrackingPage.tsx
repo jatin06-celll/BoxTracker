@@ -208,21 +208,6 @@ export function TrackingPage() {
                         <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-ink">
                           {isClick ? 'Click' : 'Open'}
                         </span>
-                        <Badge
-                          variant={
-                            ev.classification === 'likely_human'
-                              ? 'success'
-                              : ev.classification === 'proxy_or_mpp'
-                                ? 'warning'
-                                : 'neutral'
-                          }
-                        >
-                          {ev.classification === 'likely_human'
-                            ? 'Direct'
-                            : ev.classification === 'proxy_or_mpp'
-                              ? 'Proxy / MPP'
-                              : 'Unknown'}
-                        </Badge>
                       </div>
                       {ev.classificationReason && (
                         <p className="mt-1 truncate text-[11px] text-ink-muted">

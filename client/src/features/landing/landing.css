@@ -1,0 +1,126 @@
+@keyframes btFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes btGentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes btOrbDrift {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(18px, -14px) scale(1.06);
+  }
+}
+
+@keyframes btGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes btUnderlineDraw {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes btScrollCue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.bt-slogan-font {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+}
+
+.bt-slogan-accent {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  background: linear-gradient(90deg, #4263eb, #6366f1, #2563eb);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: btGradientFlow 5s ease infinite;
+}
+
+.bt-underline-sweep {
+  transform-origin: left center;
+  animation: btUnderlineDraw 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+}
+
+.bt-animate-fade-up {
+  animation: btFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bt-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.bt-delay-2 {
+  animation-delay: 0.18s;
+}
+
+.bt-delay-3 {
+  animation-delay: 0.28s;
+}
+
+.bt-delay-4 {
+  animation-delay: 0.4s;
+}
+
+.bt-animate-float {
+  animation: btGentleFloat 4.8s ease-in-out infinite;
+}
+
+.bt-orb {
+  animation: btOrbDrift 9s ease-in-out infinite;
+}
+
+.bt-orb-delayed {
+  animation: btOrbDrift 11s ease-in-out 2s infinite reverse;
+}
+
+.bt-scroll-cue {
+  animation: btScrollCue 2s ease-in-out infinite;
+}
+
+.bt-dot-grid {
+  background-image: radial-gradient(rgba(66, 99, 235, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}

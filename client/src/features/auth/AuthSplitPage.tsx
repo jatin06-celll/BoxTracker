@@ -97,11 +97,13 @@ export function AuthSplitPage({ initialMode = 'signin' }: { initialMode?: 'signi
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10">
-      <div className="mb-5 flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-accent text-white">
-          <Mail className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <span className="text-base font-semibold tracking-tight text-ink">BoxTracker</span>
+      <div className="mb-5 flex items-center justify-center">
+        <img
+          src="/boxtracker-logo.jpg"
+          alt="BoxTracker"
+          className="h-8 w-auto object-contain mix-blend-multiply sm:h-9"
+        />
+        <span className="sr-only">BoxTracker</span>
       </div>
 
       {/* Mobile Mode Switcher (< md) */}

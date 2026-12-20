@@ -1,4 +1,9 @@
-# BoxTracker
+<p align="center">
+  <img src="client/public/boxtracker-logo.jpg" alt="BoxTracker" width="300" />
+</p>
+
+<h3 align="center">See beyond the <em>send button.</em></h3>
+<p align="center">AI-assisted email tracking and analytics.</p>
 
 **Multi-user Email Tracking and Email Intelligence SaaS Platform** built with the MERN stack (MongoDB, Express.js, React, Node.js).
 
@@ -25,7 +30,7 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
 ## Core Features
 
 - **Multi-User Authentication & Session Security:** Registration, login, logout, short-lived JWT access tokens, rotating `HttpOnly` refresh-token sessions, double-submit CSRF protection (`XSRF-TOKEN` + `X-CSRF-Token`), bcrypt password hashing, and rate limiting.
-- **Gmail OAuth 2.0 Integration:** Secure Google consent flow, encrypted token storage, automatic access-token refresh, and account disconnection without ever asking for a Gmail password.
+- **Gmail OAuth 2.0 Integration:** Secure Google consent flow (with first-party `/start` OAuth state cookie handling), encrypted token storage, automatic access-token refresh, and account disconnection without ever asking for a Gmail password.
 - **Custom SMTP Integration:** Connect any SMTP provider with live connection verification, AES-256-GCM encrypted credentials at rest, and SSRF protection blocking loopback/private/metadata IPs.
 - **Email Composer & Provider Abstraction:** Unified sending pipeline across Gmail and SMTP with recipient-level tracking token generation, HTML link rewriting, and idempotency-key protection.
 - **Advanced Open & Click Tracking:**
@@ -44,7 +49,7 @@ BoxTracker uses a **Modular Monolith** architecture on the backend paired with a
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        React 18 + Vite Frontend                        │
-│  AuthSplitPage · Dashboard · Composer · Tracking · Analytics · AI      │
+│  LandingPage · AuthSplitPage · Dashboard · Composer · Tracking · AI      │
 │  Axios (JWT + CSRF + Refresh Interceptor) · TanStack Query · Recharts  │
 └───────────────────────────────────┬────────────────────────────────────┘
                                     │ HTTPS / REST JSON + Cookies
@@ -73,7 +78,7 @@ BoxTracker/
 │   ├── src/
 │   │   ├── api/                # Axios client & endpoint wrappers
 │   │   ├── components/ui/      # Reusable Button, Input, Modal, Table, Badge, States
-│   │   ├── features/           # accounts, ai-assistant, analytics, auth, composer, dashboard, settings, tracking
+│   │   ├── features/           # accounts, ai-assistant, analytics, auth, composer, dashboard, landing, settings, tracking
 │   │   ├── layouts/            # AppShell (centered top navigation, search, account menu)
 │   │   └── utils/              # IST (Asia/Kolkata) date/time formatting helpers
 │   └── tests/                  # Vitest + Testing Library frontend tests
@@ -128,6 +133,7 @@ All automated suites run against an isolated `mongodb-memory-server` instance (b
 | **Auth & Sessions** | `npm run test:server` | Register, login, `/me`, refresh rotation + CSRF, suspended users | 3 / 3 passed | PASS |
 | **Models & Tenant Isolation** | `npm run test:server` | Cross-tenant read prevention (`findOwnedById`, `findOwnedMany`) | 1 / 1 passed | PASS |
 | **Gmail Integration** | `npm run test:server` | OAuth config status, consent URL generation, account listing | 1 / 1 passed | PASS |
+| **Gmail OAuth Launch** | `npm run test:server` | First-party `/start` launch token, `SameSite=Lax` state cookie, redirects | 5 / 5 passed | PASS |
 | **SMTP & SSRF Guard** | `npm run test:server` | Private/loopback IP blocking, SMTP account validation | 2 / 2 passed | PASS |
 | **Email Composer & History** | `npm run test:server` | History, senders list, payload validation | 1 / 1 passed | PASS |
 | **Tracking & Safe Redirects** | `npm run test:server` | `javascript:`/SSRF URL blocking, `1x1` GIF pixel, `302` redirect | 2 / 2 passed | PASS |
@@ -136,7 +142,7 @@ All automated suites run against an isolated `mongodb-memory-server` instance (b
 | **Demo Data Seeding** | `npm run test:server` | Idempotent demo seed, status, and cleanup | 1 / 1 passed | PASS |
 | **Security Audit** | `npm run test:server` | NoSQL injection sanitization, security headers, cross-tenant IDOR | 2 / 2 passed | PASS |
 | **Deployment Config** | `npm run test:server` | `SERVE_CLIENT=true` env validation & `render.yaml` check | 2 / 2 passed | PASS |
-| **Frontend UI & Navigation** | `npm run test:client` | `AuthSplitPage` validation, `AppShell` nav, UI primitives | 3 / 3 passed | PASS |
+| **Frontend UI & Navigation** | `npm run test:client` | `LandingPage` CTA, `AuthSplitPage` validation, `AppShell` nav, UI primitives | 4 / 4 passed | PASS |
 | **Production Bundle** | `npm run build:client` | Vite production build (`client/dist`) | Build succeeded | PASS |
 
 **Totals:** 12/12 backend test files (20/20 tests) + 1/1 frontend test file (3/3 tests) + production build passing.
@@ -171,3 +177,9 @@ BoxTracker supports two zero-cost deployment setups:
 - **Single Free Render Service (`SERVE_CLIENT=true`):** Uses [render.yaml](render.yaml) to serve both the Express API and `client/dist` from one HTTPS origin.
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed configuration steps.
+
+---
+
+## Author
+
+Built by **Jatin Pathak** — [LinkedIn](https://www.linkedin.com/in/jatin-pathakk/) · [Instagram](https://www.instagram.com/jatin.pathak_/)
