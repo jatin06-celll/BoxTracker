@@ -1,6 +1,6 @@
 import { Mail } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { extractApiError } from '../../api/client';
 import { Button, Input } from '../../components/ui';
 import { useAuth } from './AuthContext';
@@ -98,12 +98,18 @@ export function AuthSplitPage({ initialMode = 'signin' }: { initialMode?: 'signi
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10">
       <div className="mb-5 flex items-center justify-center">
-        <img
-          src="/boxtracker-logo.jpg"
-          alt="BoxTracker"
-          className="h-8 w-auto object-contain mix-blend-multiply sm:h-9"
-        />
-        <span className="sr-only">BoxTracker</span>
+        <Link
+          to="/"
+          aria-label="Back to BoxTracker home"
+          className="inline-flex items-center transition-opacity hover:opacity-80"
+        >
+          <img
+            src="/boxtracker-logo.jpg"
+            alt="BoxTracker"
+            className="h-8 w-auto object-contain mix-blend-multiply sm:h-9"
+          />
+          <span className="sr-only">BoxTracker</span>
+        </Link>
       </div>
 
       {/* Mobile Mode Switcher (< md) */}

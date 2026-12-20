@@ -105,4 +105,17 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /try boxtracker/i }));
     expect(screen.getByText('Login Destination')).toBeInTheDocument();
   });
+
+  it('redirects to landing page when logo is clicked on AuthSplitPage', () => {
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<div>Landing Destination</div>} />
+        <Route path="/login" element={<AuthSplitPage initialMode="signin" />} />
+      </Routes>,
+      ['/login']
+    );
+
+    fireEvent.click(screen.getByRole('link', { name: /back to boxtracker home/i }));
+    expect(screen.getByText('Landing Destination')).toBeInTheDocument();
+  });
 });
