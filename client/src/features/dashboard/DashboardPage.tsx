@@ -118,7 +118,7 @@ export function DashboardPage() {
     queryClient.invalidateQueries({ queryKey: ['tracked-emails-list'] });
     queryClient.invalidateQueries({ queryKey: ['email-history'] });
     queryClient.invalidateQueries({ queryKey: ['tracking-events'] });
-    queryClient.invalidateQueries({ queryKey: ['smtp-accounts'] });
+    queryClient.invalidateQueries({ queryKey: ['gmail-accounts'] });
   };
 
   const seedMutation = useMutation({
@@ -157,7 +157,7 @@ export function DashboardPage() {
     {
       label: 'Connected Accounts',
       value: overviewQuery.isLoading ? '—' : String(metrics?.connectedAccountsCount ?? 0),
-      note: 'Active Gmail & SMTP senders',
+      note: 'Active Gmail senders',
       icon: Link2
     }
   ];
@@ -414,7 +414,7 @@ export function DashboardPage() {
         <div>
           <h2 className="text-sm font-semibold text-ink">Recent Tracked Emails</h2>
           <p className="text-xs text-ink-muted">
-            Latest emails sent from your connected Gmail and custom SMTP accounts.
+            Latest emails sent from your connected Gmail accounts.
           </p>
         </div>
         <Table
@@ -424,7 +424,7 @@ export function DashboardPage() {
           error={emailsQuery.isError ? extractApiError(emailsQuery.error) : null}
           onRetry={() => emailsQuery.refetch()}
           emptyTitle="No tracked emails sent yet"
-          emptyDescription="Connect Gmail or SMTP in Settings and send your first email, or click Load Demo Data."
+          emptyDescription="Connect Gmail in Settings and send your first email, or click Load Demo Data."
         />
       </section>
 

@@ -219,7 +219,7 @@ export function ComposePage() {
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-ink">Email Composer</h1>
         <p className="mt-0.5 text-xs text-ink-muted">
-          Send tracked emails through your connected Gmail or custom SMTP accounts.
+          Send tracked emails through your connected Gmail accounts.
         </p>
       </div>
 
@@ -229,7 +229,7 @@ export function ComposePage() {
         <EmptyState
           icon={Link2}
           title="No connected sender accounts"
-          description="Connect a Gmail or custom SMTP account before composing and sending emails."
+          description="Connect a Gmail account before composing and sending emails."
           action={
             <Button size="sm" variant="primary" onClick={() => navigate('/accounts')}>
               Connect an account
@@ -379,7 +379,7 @@ export function ComposePage() {
           error={historyQuery.isError ? extractApiError(historyQuery.error) : null}
           onRetry={() => historyQuery.refetch()}
           emptyTitle="No emails sent yet"
-          emptyDescription="Emails you send via Gmail or custom SMTP will appear here with per-recipient delivery status."
+          emptyDescription="Emails you send via Gmail will appear here with per-recipient delivery status."
         />
       </section>
 

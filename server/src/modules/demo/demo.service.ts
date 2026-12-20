@@ -32,23 +32,18 @@ export async function seedDemoData(userId: string) {
 
   let demoAccount = await ConnectedAccount.findOne({
     userId,
-    provider: 'smtp',
+    provider: 'gmail',
     emailAddress: 'demo.sender@boxtracker.demo'
   });
 
   if (!demoAccount) {
     demoAccount = await ConnectedAccount.create({
       userId,
-      provider: 'smtp',
+      provider: 'gmail',
       emailAddress: 'demo.sender@boxtracker.demo',
       displayName: 'BoxTracker Demo Sender',
       status: 'connected',
-      smtpConfig: {
-        host: 'smtp.boxtracker.demo',
-        port: 465,
-        secure: true,
-        username: 'demo.sender@boxtracker.demo'
-      },
+      oauthScopes: ['https://www.googleapis.com/auth/gmail.send'],
       lastVerifiedAt: daysAgo(6),
       isDemo: true
     });
@@ -112,7 +107,7 @@ export async function seedDemoData(userId: string) {
     const emailDoc = await Email.create({
       userId,
       connectedAccountId: demoAccount._id,
-      provider: 'smtp',
+      provider: 'gmail',
       subject: spec.subject,
       bodyHtml: `<p>Demo message for <strong>${spec.subject}</strong>.</p>`,
       bodyText: `Demo message for ${spec.subject}.`,

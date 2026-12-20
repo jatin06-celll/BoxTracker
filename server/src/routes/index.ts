@@ -6,7 +6,6 @@ import demoRoutes from './demo.routes.js';
 import emailRoutes from './email.routes.js';
 import gmailRoutes from './gmail.routes.js';
 import healthRoutes from './health.routes.js';
-import smtpRoutes from './smtp.routes.js';
 import { apiTrackingRouter } from './tracking.routes.js';
 
 /**
@@ -27,7 +26,6 @@ export function createApiRouter(options: AppOptions = {}) {
     })
   );
   apiRouter.use('/integrations/gmail', gmailRoutes);
-  apiRouter.use('/integrations/smtp', smtpRoutes);
   apiRouter.use('/emails', emailRoutes);
   apiRouter.use('/tracking', apiTrackingRouter);
   apiRouter.use('/analytics', analyticsRoutes);

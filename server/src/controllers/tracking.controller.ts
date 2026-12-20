@@ -32,7 +32,7 @@ export async function handleOpenPixel(req: Request, res: Response) {
 
 export async function handleClickRedirect(req: Request, res: Response, next: NextFunction) {
   try {
-    const dnsLookup = req.app.locals.trackingDeps?.dnsLookup || req.app.locals.smtpDeps?.dnsLookup;
+    const dnsLookup = req.app.locals.trackingDeps?.dnsLookup;
     const { destinationUrl } = await resolveAndRecordClickEvent({
       openToken: String(req.params.openToken),
       linkId: String(req.params.linkId),

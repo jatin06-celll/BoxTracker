@@ -23,7 +23,6 @@ export async function sendEmailHandler(req: Request, res: Response, next: NextFu
     const env = req.app.locals.env;
     const deps = {
       gmailOAuthClient: req.app.locals.gmailOAuthClient,
-      ...(req.app.locals.smtpDeps || {}),
       ...(req.app.locals.emailDeps || {})
     };
 

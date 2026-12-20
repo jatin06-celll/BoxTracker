@@ -52,7 +52,7 @@ describe('Phase 08 — Advanced Tracking & Safe Redirects', () => {
     const email = await Email.create({
       userId: user._id,
       connectedAccountId: new mongoose.Types.ObjectId(),
-      provider: 'smtp',
+      provider: 'gmail',
       subject: 'Tracked Subject',
       bodyHtml: '<p>Hi</p>',
       bodyText: 'Hi',

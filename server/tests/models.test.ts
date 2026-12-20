@@ -36,7 +36,7 @@ describe('Phase 03 — Domain Models & Tenant Isolation', () => {
     const emailA = await Email.create({
       userId: userA._id,
       connectedAccountId: new mongoose.Types.ObjectId(),
-      provider: 'smtp',
+      provider: 'gmail',
       subject: 'Private Email A',
       bodyHtml: '<p>Hello A</p>',
       bodyText: 'Hello A',

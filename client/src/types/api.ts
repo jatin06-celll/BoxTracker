@@ -14,13 +14,10 @@ export interface User {
 
 export interface ConnectedAccount {
   id: string;
-  provider: 'gmail' | 'smtp';
+  provider: 'gmail';
   emailAddress: string;
   displayName?: string;
   status: 'connected' | 'disconnected' | 'revoked' | 'error';
-  smtpHost?: string;
-  smtpPort?: number;
-  smtpSecure?: boolean;
   lastVerifiedAt?: string;
   lastError?: string | null;
 }
@@ -37,7 +34,7 @@ export interface EmailItem {
   subject: string;
   bodyHtml?: string;
   bodyText?: string;
-  provider: 'gmail' | 'smtp';
+  provider: 'gmail';
   status: 'queued' | 'sent' | 'partial_failure' | 'failed' | 'draft';
   trackingEnabled: boolean;
   isDemo?: boolean;

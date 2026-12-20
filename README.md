@@ -7,7 +7,7 @@
 
 **Multi-user Email Tracking and Email Intelligence SaaS Platform** built with the MERN stack (MongoDB, Express.js, React, Node.js).
 
-BoxTracker enables users to connect Gmail (OAuth 2.0) and custom SMTP accounts, send tracked emails with recipient-specific open pixels and click-redirect links, distinguish likely human engagement from automated mail scanners/proxies, analyze performance in real time, and draft or improve outreach with AI assistance.
+BoxTracker enables users to connect Gmail (OAuth 2.0) accounts, send tracked emails with recipient-specific open pixels and click-redirect links, distinguish likely human engagement from automated mail scanners/proxies, analyze performance in real time, and draft or improve outreach with AI assistance.
 
 ---
 
@@ -31,8 +31,7 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
 
 - **Multi-User Authentication & Session Security:** Registration, login, logout, short-lived JWT access tokens, rotating `HttpOnly` refresh-token sessions, double-submit CSRF protection (`XSRF-TOKEN` + `X-CSRF-Token`), bcrypt password hashing, and rate limiting.
 - **Gmail OAuth 2.0 Integration:** Secure Google consent flow (with first-party `/start` OAuth state cookie handling), encrypted token storage, automatic access-token refresh, and account disconnection without ever asking for a Gmail password.
-- **Custom SMTP Integration:** Connect any SMTP provider with live connection verification, AES-256-GCM encrypted credentials at rest, and SSRF protection blocking loopback/private/metadata IPs.
-- **Email Composer & Provider Abstraction:** Unified sending pipeline across Gmail and SMTP with recipient-level tracking token generation, HTML link rewriting, and idempotency-key protection.
+- **Email Composer & Provider Abstraction:** Unified Gmail sending pipeline with recipient-level tracking token generation, HTML link rewriting, and idempotency-key protection.
 - **Advanced Open & Click Tracking:**
   - Unique, unpredictable per-recipient `1x1` transparent GIF tracking pixel (`/t/o/:openToken`).
   - Safe click-redirect endpoint (`/t/c/:openToken/:linkId`) with strict `http/https` + SSRF URL validation to prevent open redirects.
@@ -58,7 +57,7 @@ BoxTracker uses a **Modular Monolith** architecture on the backend paired with a
 │  Helmet · CORS · Rate Limiter · NoSQL Sanitizer · Auth & CSRF Guards   │
 ├──────────────┬──────────────┬──────────────┬──────────────┬────────────┤
 │ auth/        │ gmail/ &     │ emails/      │ tracking/    │ ai/        │
-│ JWT +        │ smtp/        │ Provider     │ Pixel & Safe │ Gemini /   │
+│ JWT +        │ OAuth2 &     │ Provider     │ Pixel & Safe │ Gemini /   │
 │ Refresh      │ OAuth2 &     │ Abstraction  │ Redirect +   │ OpenAI     │
 │ Sessions     │ AES-256-GCM  │ + Idempotency│ Classifier   │ + Consent  │
 └──────────────┴──────────────┴──────────────┴──────────────┴────────────┘
@@ -88,7 +87,7 @@ BoxTracker/
 │   │   ├── controllers/        # HTTP request/response handlers
 │   │   ├── middleware/         # Auth, CSRF, Zod validation, rate limiting, sanitization, errors
 │   │   ├── models/             # Mongoose schemas & compound indexes
-│   │   ├── modules/            # Domain services (ai, analytics, demo, emails, gmail, smtp, tracking)
+│   │   ├── modules/            # Domain services (ai, analytics, demo, emails, gmail, tracking)
 │   │   ├── routes/             # Versioned /api/v1 & public /t tracking routers
 │   │   ├── scripts/            # Demo user seed script (seedDemoUser.js)
 │   │   ├── utils/              # AES-256-GCM crypto, SSRF guard, URL validator, tenantScope
@@ -116,8 +115,8 @@ BoxTracker/
 ## Security Highlights
 
 - **Tenant Isolation:** Every user-owned query enforces `userId` derived strictly from the verified JWT (`req.user.id`) via `tenantScope` helpers (`findOwnedById`, `findOwnedMany`).
-- **Credential Encryption at Rest:** Gmail OAuth tokens and SMTP passwords are encrypted using AES-256-GCM (`CREDENTIAL_ENCRYPTION_KEY`) and never returned in API responses.
-- **SSRF & Open Redirect Prevention:** SMTP hosts and click-tracking destination URLs block loopback, private RFC1918, link-local, and cloud metadata IP ranges.
+- **Credential Encryption at Rest:** Gmail OAuth tokens are encrypted using AES-256-GCM (`CREDENTIAL_ENCRYPTION_KEY`) and never returned in API responses.
+- **SSRF & Open Redirect Prevention:** Click-tracking destination URLs block loopback, private RFC1918, link-local, and cloud metadata IP ranges.
 - **Request Hardening:** `helmet` security headers, strict `CORS_ORIGIN` allowlist, Zod input validation, NoSQL operator key sanitization (`$`, `.`), and `express-rate-limit` on `/api/v1` and `/api/v1/auth`.
 - **Secrets Hygiene:** `server/.env` and all `.env*` files (except `.env.example`) are excluded via `.gitignore`.
 
@@ -134,7 +133,6 @@ All automated suites run against an isolated `mongodb-memory-server` instance (b
 | **Models & Tenant Isolation** | `npm run test:server` | Cross-tenant read prevention (`findOwnedById`, `findOwnedMany`) | 1 / 1 passed | PASS |
 | **Gmail Integration** | `npm run test:server` | OAuth config status, consent URL generation, account listing | 1 / 1 passed | PASS |
 | **Gmail OAuth Launch** | `npm run test:server` | First-party `/start` launch token, `SameSite=Lax` state cookie, redirects | 5 / 5 passed | PASS |
-| **SMTP & SSRF Guard** | `npm run test:server` | Private/loopback IP blocking, SMTP account validation | 2 / 2 passed | PASS |
 | **Email Composer & History** | `npm run test:server` | History, senders list, payload validation | 1 / 1 passed | PASS |
 | **Tracking & Safe Redirects** | `npm run test:server` | `javascript:`/SSRF URL blocking, `1x1` GIF pixel, `302` redirect | 2 / 2 passed | PASS |
 | **Analytics** | `npm run test:server` | Overview metrics, click report, recipient engagement | 1 / 1 passed | PASS |

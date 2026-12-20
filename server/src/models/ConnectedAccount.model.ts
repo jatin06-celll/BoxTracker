@@ -9,16 +9,6 @@ const encryptedCredentialsSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const smtpConfigSchema = new mongoose.Schema(
-  {
-    host: { type: String, trim: true, required: true },
-    port: { type: Number, min: 1, max: 65535, required: true },
-    secure: { type: Boolean, default: true },
-    username: { type: String, trim: true, required: true }
-  },
-  { _id: false }
-);
-
 const connectedAccountSchema = new mongoose.Schema(
   {
     userId: {
@@ -29,7 +19,7 @@ const connectedAccountSchema = new mongoose.Schema(
     },
     provider: {
       type: String,
-      enum: ['gmail', 'smtp'],
+      enum: ['gmail'],
       required: true,
       immutable: true
     },
@@ -53,10 +43,6 @@ const connectedAccountSchema = new mongoose.Schema(
     encryptedCredentials: {
       type: encryptedCredentialsSchema,
       select: false,
-      default: null
-    },
-    smtpConfig: {
-      type: smtpConfigSchema,
       default: null
     },
     oauthScopes: {
@@ -94,13 +80,6 @@ const connectedAccountSchema = new mongoose.Schema(
     }
   }
 );
-
-connectedAccountSchema.pre('validate', function validateProviderConfig(next) {
-  if (this.provider === 'smtp' && !this.smtpConfig) {
-    return next(new Error('smtpConfig is required for smtp connected accounts.'));
-  }
-  return next();
-});
 
 connectedAccountSchema.index({ userId: 1, provider: 1, emailAddress: 1 }, { unique: true });
 connectedAccountSchema.index({ userId: 1, status: 1, updatedAt: -1 });

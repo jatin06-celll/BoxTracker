@@ -31,7 +31,7 @@ const emailSchema = new mongoose.Schema(
     },
     provider: {
       type: String,
-      enum: ['gmail', 'smtp'],
+      enum: ['gmail'],
       required: true
     },
     subject: {

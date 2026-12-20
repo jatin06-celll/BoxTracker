@@ -10,7 +10,6 @@ export interface AuthUser {
 
 export interface AppOptions {
   gmailOAuthClient?: Record<string, any>;
-  smtpDeps?: Record<string, any>;
   emailDeps?: Record<string, any>;
   trackingDeps?: Record<string, any>;
   aiDeps?: Record<string, any>;
@@ -27,7 +26,6 @@ declare global {
     interface Locals {
       env: EnvConfig;
       gmailOAuthClient?: Record<string, any>;
-      smtpDeps?: Record<string, any>;
       emailDeps?: Record<string, any>;
       trackingDeps?: Record<string, any>;
       aiDeps?: Record<string, any>;

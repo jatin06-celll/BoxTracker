@@ -30,7 +30,7 @@ function deduplicateRecipients(recipients: Array<{ email: string; name?: string 
 }
 
 /**
- * Lists all active connected sender accounts (Gmail + SMTP) for the composer.
+ * Lists all active connected Gmail sender accounts for the composer.
  */
 export async function listAvailableSenders(userId: string) {
   const accounts = await findOwnedMany(

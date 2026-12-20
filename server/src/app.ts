@@ -23,9 +23,6 @@ export function createApp(env: EnvConfig, options: AppOptions = {}): express.Exp
   if (options.gmailOAuthClient) {
     app.locals.gmailOAuthClient = options.gmailOAuthClient;
   }
-  if (options.smtpDeps) {
-    app.locals.smtpDeps = options.smtpDeps;
-  }
   if (options.emailDeps) {
     app.locals.emailDeps = options.emailDeps;
   }

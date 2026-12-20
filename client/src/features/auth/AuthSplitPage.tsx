@@ -268,7 +268,7 @@ export function AuthSplitPage({ initialMode = 'signin' }: { initialMode?: 'signi
               <div className="space-y-3">
                 <h2 className="text-lg font-semibold text-white">New to BoxTracker?</h2>
                 <p className="text-xs leading-relaxed text-gray-300">
-                  Connect Gmail or custom SMTP, track opens &amp; clicks accurately, and write better follow-ups.
+                  Connect Gmail via OAuth, track opens &amp; clicks accurately, and write better follow-ups.
                 </p>
               </div>
             )}
