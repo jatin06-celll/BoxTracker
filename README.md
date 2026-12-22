@@ -20,7 +20,9 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
 | **Email** | `demo@boxtracker.app` |
 | **Password** | `DemoUser123!` |
 
-> To (re)seed this demo user in any fresh MongoDB database:
+> **Tip:** You can also register or log in with any account and click **Load Demo Data** on the Dashboard to immediately populate sample tracked emails, opens, clicks, and analytics for review.
+
+> To (re)seed the demo user in any fresh MongoDB database:
 > ```bash
 > npm --prefix server run seed:demo
 > ```
@@ -37,7 +39,7 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
   - Safe click-redirect endpoint (`/t/c/:openToken/:linkId`) with strict `http/https` + SSRF URL validation to prevent open redirects.
   - User-Agent & request classification (`likely_human`, `proxy_or_mpp`, `bot_or_scanner`, `unknown`) so automated scanners and Apple Mail Privacy Protection are not misrepresented as confirmed human reads.
 - **Analytics Dashboard:** Real MongoDB-aggregated metrics (emails sent, tracked emails, recorded opens vs. likely-human opens, estimated open rate, clicks, CTR, recipient timelines, and IST `Asia/Kolkata` daily trend charts).
-- **AI Intelligence (Gemini / OpenAI-compatible):** AI Email Writer, Email Rewriter, Follow-Up Generator, Reply Sentiment Analysis, Engagement Recommendations, and AI Analytics Q&A with explicit user consent controls, Zod schema validation, and daily rate/usage limits.
+- **AI Intelligence (Gemini / OpenAI-compatible):** AI Email Writer, Email Rewriter, Follow-Up Generator, Reply Sentiment Analysis, Engagement Recommendations, and AI Analytics Q&A with explicit user consent controls, Zod schema validation, and a daily quota limit (default: 15 requests/day).
 
 ---
 
@@ -56,9 +58,9 @@ BoxTracker uses a **Modular Monolith** architecture on the backend paired with a
 │                    Express.js API (Modular Monolith)                   │
 │  Helmet · CORS · Rate Limiter · NoSQL Sanitizer · Auth & CSRF Guards   │
 ├──────────────┬──────────────┬──────────────┬──────────────┬────────────┤
-│ auth/        │ gmail/ &     │ emails/      │ tracking/    │ ai/        │
-│ JWT +        │ OAuth2 &     │ Provider     │ Pixel & Safe │ Gemini /   │
-│ Refresh      │ OAuth2 &     │ Abstraction  │ Redirect +   │ OpenAI     │
+│ auth/        │ gmail/       │ emails/      │ tracking/    │ ai/        │
+│ JWT +        │ OAuth2 &     │ Gmail        │ Pixel & Safe │ Gemini /   │
+│ Refresh      │ Token        │ Sending      │ Redirect +   │ OpenAI     │
 │ Sessions     │ AES-256-GCM  │ + Idempotency│ Classifier   │ + Consent  │
 └──────────────┴──────────────┴──────────────┴──────────────┴────────────┘
                                     │ Mongoose ODM (Tenant-Scoped Queries)
@@ -76,7 +78,7 @@ BoxTracker/
 ├── client/                     # React + Vite + Tailwind CSS frontend
 │   ├── src/
 │   │   ├── api/                # Axios client & endpoint wrappers
-│   │   ├── components/ui/      # Reusable Button, Input, Modal, Table, Badge, States
+│   │   ├── components/       # Shared Footer and reusable UI primitives (Button, Input, Modal, Table, Badge, States)
 │   │   ├── features/           # accounts, ai-assistant, analytics, auth, composer, dashboard, landing, settings, tracking
 │   │   ├── layouts/            # AppShell (centered top navigation, search, account menu)
 │   │   └── utils/              # IST (Asia/Kolkata) date/time formatting helpers
@@ -89,7 +91,7 @@ BoxTracker/
 │   │   ├── models/             # Mongoose schemas & compound indexes
 │   │   ├── modules/            # Domain services (ai, analytics, demo, emails, gmail, tracking)
 │   │   ├── routes/             # Versioned /api/v1 & public /t tracking routers
-│   │   ├── scripts/            # Demo user seed script (seedDemoUser.js)
+│   │   ├── scripts/            # Demo user seed script (seedDemoUser.ts)
 │   │   ├── utils/              # AES-256-GCM crypto, SSRF guard, URL validator, tenantScope
 │   │   └── validators/         # Zod schemas for env & request payloads
 │   └── tests/                  # Vitest + Supertest + mongodb-memory-server test suites
@@ -140,10 +142,10 @@ All automated suites run against an isolated `mongodb-memory-server` instance (b
 | **Demo Data Seeding** | `npm run test:server` | Idempotent demo seed, status, and cleanup | 1 / 1 passed | PASS |
 | **Security Audit** | `npm run test:server` | NoSQL injection sanitization, security headers, cross-tenant IDOR | 2 / 2 passed | PASS |
 | **Deployment Config** | `npm run test:server` | `SERVE_CLIENT=true` env validation & `render.yaml` check | 2 / 2 passed | PASS |
-| **Frontend UI & Navigation** | `npm run test:client` | `LandingPage` CTA, `AuthSplitPage` validation, `AppShell` nav, UI primitives | 4 / 4 passed | PASS |
+| **Frontend UI & Navigation** | `npm run test:client` | `LandingPage` CTA, `AuthSplitPage` validation & logo link, `AppShell` nav & `Footer`, UI primitives | 5 / 5 passed | PASS |
 | **Production Bundle** | `npm run build:client` | Vite production build (`client/dist`) | Build succeeded | PASS |
 
-**Totals:** 12/12 backend test files (20/20 tests) + 1/1 frontend test file (3/3 tests) + production build passing.
+**Totals:** 12/12 backend test files (23/23 tests) + 1/1 frontend test file (5/5 tests) + production build passing.
 
 ---
 

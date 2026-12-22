@@ -69,6 +69,8 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.queryByText('Analytics')).not.toBeInTheDocument();
     expect(screen.queryByText('Connected Accounts')).not.toBeInTheDocument();
     expect(screen.getByText('Workspace Content')).toBeInTheDocument();
+    expect(screen.getByText('BoxTracker — See beyond the send button.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /jatin pathak on linkedin/i })).toBeInTheDocument();
   });
 
   it('renders reusable UI primitives (Button, Input, EmptyState, ErrorState)', () => {

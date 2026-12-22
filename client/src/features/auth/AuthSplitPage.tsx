@@ -2,6 +2,7 @@ import { Mail } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { extractApiError } from '../../api/client';
+import { Footer } from '../../components/Footer';
 import { Button, Input } from '../../components/ui';
 import { useAuth } from './AuthContext';
 import './auth-split.css';
@@ -96,8 +97,9 @@ export function AuthSplitPage({ initialMode = 'signin' }: { initialMode?: 'signi
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10">
-      <div className="mb-5 flex items-center justify-center">
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-10">
+        <div className="mb-5 flex items-center justify-center">
         <Link
           to="/"
           aria-label="Back to BoxTracker home"
@@ -284,6 +286,9 @@ export function AuthSplitPage({ initialMode = 'signin' }: { initialMode?: 'signi
           </div>
         </div>
       </div>
+      </div>
+
+      <Footer />
     </div>
   );
 }

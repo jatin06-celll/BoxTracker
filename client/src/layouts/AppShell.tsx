@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Footer } from '../components/Footer';
 import { Button, Dropdown } from '../components/ui';
 import { useAuth } from '../features/auth/AuthContext';
 
@@ -40,8 +41,8 @@ export function AppShell() {
       <header className="sticky top-0 z-30 border-b border-border bg-surface">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           {/* Primary Top Utility Row */}
-          <div className="flex h-14 items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-14 items-center justify-between gap-3 md:grid md:grid-cols-[1fr_auto_1fr]">
+            <div className="flex min-w-0 items-center gap-3 md:justify-self-start">
               <button
                 type="button"
                 aria-label="Open navigation menu"
@@ -61,8 +62,8 @@ export function AppShell() {
               </NavLink>
             </div>
 
-            <div className="hidden flex-1 justify-center px-4 md:flex">
-              <div className="relative w-full max-w-md">
+            <div className="hidden justify-center md:flex md:w-80 lg:w-96 md:justify-self-center">
+              <div className="relative w-full">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
                   aria-hidden="true"
@@ -78,7 +79,7 @@ export function AppShell() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 md:justify-self-end">
               <Button
                 size="sm"
                 variant="primary"
@@ -200,6 +201,8 @@ export function AppShell() {
           <Outlet context={{ searchQuery }} />
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

@@ -69,7 +69,7 @@ export const envSchema = z.object({
     .url('AI_BASE_URL must be a valid URL')
     .default('https://generativelanguage.googleapis.com/v1beta/openai'),
   AI_MODEL: z.string().trim().min(1).default('gemini-3.5-flash-lite'),
-  AI_DAILY_REQUEST_LIMIT: z.coerce.number().int().min(1).max(1000).default(50),
+  AI_DAILY_REQUEST_LIMIT: z.coerce.number().int().min(1).max(1000).default(15),
   SERVE_CLIENT: z
     .enum(['true', 'false'])
     .optional()
