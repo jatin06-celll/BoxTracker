@@ -44,7 +44,7 @@ export async function getAiStatusAndPreferences(userId: string, env: EnvConfig) 
     throw new AppError('User not found.', 404, 'USER_NOT_FOUND');
   }
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const [usageAgg] = await AIInsight.aggregate([
     {
       $match: {
@@ -55,14 +55,14 @@ export async function getAiStatusAndPreferences(userId: string, env: EnvConfig) 
     {
       $group: {
         _id: null,
-        requestsLast24h: { $sum: 1 },
-        tokensLast24h: { $sum: '$tokenUsage.totalTokens' }
+        requestsLast7d: { $sum: 1 },
+        tokensLast7d: { $sum: '$tokenUsage.totalTokens' }
       }
     }
   ]);
 
-  const requestsLast24h = usageAgg?.requestsLast24h ?? 0;
-  const dailyLimit = env.AI_DAILY_REQUEST_LIMIT;
+  const requestsLast7d = usageAgg?.requestsLast7d ?? 0;
+  const weeklyLimit = env.AI_DAILY_REQUEST_LIMIT;
   const aiConfig = getResolvedAiConfig(env);
 
   return {
@@ -70,10 +70,12 @@ export async function getAiStatusAndPreferences(userId: string, env: EnvConfig) 
     model: aiConfig.model,
     aiConsent: Boolean(user.preferences?.aiConsent),
     usage: {
-      requestsLast24h,
-      dailyLimit,
-      remainingRequests: Math.max(0, dailyLimit - requestsLast24h),
-      tokensLast24h: usageAgg?.tokensLast24h ?? 0
+      requestsLast7d,
+      weeklyLimit,
+      requestsLast24h: requestsLast7d,
+      dailyLimit: weeklyLimit,
+      remainingRequests: Math.max(0, weeklyLimit - requestsLast7d),
+      tokensLast7d: usageAgg?.tokensLast7d ?? 0
     }
   };
 }
@@ -136,14 +138,14 @@ async function runStructuredAiTask(
     );
   }
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const requestsLast24h = await AIInsight.countDocuments({
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const requestsLast7d = await AIInsight.countDocuments({
     userId,
     createdAt: { $gte: since }
   });
-  if (requestsLast24h >= env.AI_DAILY_REQUEST_LIMIT) {
+  if (requestsLast7d >= env.AI_DAILY_REQUEST_LIMIT) {
     throw new AppError(
-      `Daily AI request limit (${env.AI_DAILY_REQUEST_LIMIT}) reached. Try again later.`,
+      `Weekly AI request limit (${env.AI_DAILY_REQUEST_LIMIT}) reached. Try again later.`,
       429,
       'AI_USAGE_LIMIT_EXCEEDED'
     );

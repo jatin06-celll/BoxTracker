@@ -39,7 +39,7 @@ You can sign in immediately using the pre-seeded demo workspace (or register you
   - Safe click-redirect endpoint (`/t/c/:openToken/:linkId`) with strict `http/https` + SSRF URL validation to prevent open redirects.
   - User-Agent & request classification (`likely_human`, `proxy_or_mpp`, `bot_or_scanner`, `unknown`) so automated scanners and Apple Mail Privacy Protection are not misrepresented as confirmed human reads.
 - **Analytics Dashboard:** Real MongoDB-aggregated metrics (emails sent, tracked emails, recorded opens vs. likely-human opens, estimated open rate, clicks, CTR, recipient timelines, and IST `Asia/Kolkata` daily trend charts).
-- **AI Intelligence (Gemini / OpenAI-compatible):** AI Email Writer, Email Rewriter, Follow-Up Generator, Reply Sentiment Analysis, Engagement Recommendations, and AI Analytics Q&A with explicit user consent controls, Zod schema validation, and a daily quota limit (default: 15 requests/day).
+- **AI Intelligence (Gemini / OpenAI-compatible):** AI Email Writer, Email Rewriter, Follow-Up Generator, Reply Sentiment Analysis, Engagement Recommendations, and AI Analytics Q&A with explicit user consent controls, Zod schema validation, and a weekly quota limit (default: 5 requests/week).
 
 ---
 
