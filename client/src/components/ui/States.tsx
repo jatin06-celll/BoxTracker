@@ -72,15 +72,32 @@ function EnvelopeLoader() {
   );
 }
 
-export function LoadingState({ label = 'Loading...' }: { label?: string }) {
+function LinearBarLoader() {
+  return (
+    <div
+      className="h-1.5 w-48 overflow-hidden rounded-full bg-slate-200"
+      aria-hidden="true"
+    >
+      <div className="bt-linear-bar h-full rounded-full bg-slate-600" />
+    </div>
+  );
+}
+
+export function LoadingState({
+  label = 'Loading...',
+  variant = 'bar'
+}: {
+  label?: string;
+  variant?: 'bar' | 'envelope';
+}) {
   return (
     <div
       role="status"
       aria-live="polite"
       className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface px-6 py-10 text-center"
     >
-      <EnvelopeLoader />
-      <p className="mt-2 text-xs font-medium text-ink-secondary">{label}</p>
+      {variant === 'envelope' ? <EnvelopeLoader /> : <LinearBarLoader />}
+      <p className="mt-3 text-xs font-medium text-ink-secondary">{label}</p>
     </div>
   );
 }

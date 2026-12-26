@@ -79,3 +79,17 @@
   transform-origin: 48px 18px;
   animation: btEnvSparks 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+@keyframes btLinearSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.bt-linear-bar {
+  width: 38%;
+  animation: btLinearSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

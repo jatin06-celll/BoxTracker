@@ -29,7 +29,7 @@ function RootRoute() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
         <div className="w-full max-w-sm">
-          <LoadingState label="Loading BoxTracker..." />
+          <LoadingState variant="envelope" label="Loading BoxTracker..." />
         </div>
       </div>
     );

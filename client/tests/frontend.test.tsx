@@ -81,6 +81,7 @@ describe('BoxTracker Frontend UI & Navigation', () => {
         <EmptyState title="No emails yet" description="Send your first email." />
         <ErrorState title="Failed to load" message="Network error" />
         <LoadingState label="Loading BoxTracker..." />
+        <LoadingState variant="envelope" label="Loading Landing..." />
       </div>
     );
 
@@ -88,7 +89,9 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.getByText('Required')).toBeInTheDocument();
     expect(screen.getByText('No emails yet')).toBeInTheDocument();
     expect(screen.getByText('Failed to load')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading BoxTracker...');
+    const statuses = screen.getAllByRole('status');
+    expect(statuses[0]).toHaveTextContent('Loading BoxTracker...');
+    expect(statuses[1]).toHaveTextContent('Loading Landing...');
   });
 
   it('renders LandingPage with slogan and navigates to /login when Try BoxTracker is clicked', () => {
