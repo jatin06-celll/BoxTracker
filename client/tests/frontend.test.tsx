@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthSplitPage } from '../src/features/auth/AuthSplitPage';
 import { LandingPage } from '../src/features/landing/LandingPage';
 import { AppShell } from '../src/layouts/AppShell';
-import { Button, Input, EmptyState, ErrorState } from '../src/components/ui';
+import { Button, Input, EmptyState, ErrorState, LoadingState } from '../src/components/ui';
 
 vi.mock('../src/features/auth/AuthContext', () => ({
   useAuth: () => ({
@@ -73,13 +73,14 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.getByRole('link', { name: /jatin pathak on linkedin/i })).toBeInTheDocument();
   });
 
-  it('renders reusable UI primitives (Button, Input, EmptyState, ErrorState)', () => {
+  it('renders reusable UI primitives (Button, Input, EmptyState, ErrorState, LoadingState)', () => {
     render(
       <div>
         <Button>Send Email</Button>
         <Input label="Subject" placeholder="Q1 Update" error="Required" />
         <EmptyState title="No emails yet" description="Send your first email." />
         <ErrorState title="Failed to load" message="Network error" />
+        <LoadingState label="Loading BoxTracker..." />
       </div>
     );
 
@@ -87,6 +88,7 @@ describe('BoxTracker Frontend UI & Navigation', () => {
     expect(screen.getByText('Required')).toBeInTheDocument();
     expect(screen.getByText('No emails yet')).toBeInTheDocument();
     expect(screen.getByText('Failed to load')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading BoxTracker...');
   });
 
   it('renders LandingPage with slogan and navigates to /login when Try BoxTracker is clicked', () => {
