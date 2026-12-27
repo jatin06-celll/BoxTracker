@@ -29,7 +29,12 @@ export function TrackingPage() {
   });
 
   const timelineEvents: TrackingEventItem[] = (timelineQuery.data?.events || []).filter(
-    (ev: TrackingEventItem) => ev.classification === 'likely_human'
+    (ev: TrackingEventItem) =>
+      ev.classification === 'likely_human' ||
+      (ev.classification === 'proxy_or_mpp' &&
+        (ev.classificationReason === 'Gmail image proxy' ||
+          ev.classificationReason === 'Yahoo Mail image proxy')) ||
+      (ev.eventType === 'click' && ev.classification !== 'bot_or_scanner')
   );
 
   const columns: TableColumn<EmailItem>[] = [

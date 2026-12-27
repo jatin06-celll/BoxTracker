@@ -120,13 +120,19 @@ export async function getAnalyticsOverview(userId: string, query: DateBoundsInpu
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'open',
-      classification: 'likely_human',
+      $or: [
+        { classification: 'likely_human' },
+        {
+          classification: 'proxy_or_mpp',
+          classificationReason: { $in: ['Gmail image proxy', 'Yahoo Mail image proxy'] }
+        }
+      ],
       ...eventDateMatch
     }),
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'click',
-      classification: 'likely_human',
+      classification: { $in: ['likely_human', 'proxy_or_mpp'] },
       ...eventDateMatch
     }),
     Email.aggregate([
@@ -239,9 +245,9 @@ export async function getAnalyticsOverview(userId: string, query: DateBoundsInpu
       recordedOpenEvents: openStats.total,
       likelyHumanOpenEvents: openStats.likelyHuman,
       proxyOrBotOpenEvents: openStats.proxyOrBot,
-      uniqueRecipientsOpened: uniqueOpenRecipientsAgg.length,
+      uniqueRecipientsOpened: uniqueOpenRecipientsAllAgg.length,
       uniqueRecipientsOpenedLikelyHuman: uniqueOpenRecipientsAgg.length,
-      estimatedOpenRate: roundRate(uniqueOpenRecipientsAgg.length, deliveredRecipientsCount),
+      estimatedOpenRate: roundRate(uniqueOpenRecipientsAllAgg.length, deliveredRecipientsCount),
       recordedClickEvents: clickStats.total,
       likelyHumanClickEvents: clickStats.likelyHuman,
       uniqueRecipientsClicked: uniqueClickRecipientsAgg.length,

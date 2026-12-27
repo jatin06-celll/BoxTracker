@@ -272,7 +272,17 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'open'] },
-                        { $eq: ['$classification', 'likely_human'] }
+                        {
+                          $or: [
+                            { $eq: ['$classification', 'likely_human'] },
+                            {
+                              $and: [
+                                { $eq: ['$classification', 'proxy_or_mpp'] },
+                                { $in: ['$classificationReason', ['Gmail image proxy', 'Yahoo Mail image proxy']] }
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     },
                     1,
@@ -289,7 +299,12 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'click'] },
-                        { $eq: ['$classification', 'likely_human'] }
+                        {
+                          $or: [
+                            { $eq: ['$classification', 'likely_human'] },
+                            { $eq: ['$classification', 'proxy_or_mpp'] }
+                          ]
+                        }
                       ]
                     },
                     1,
@@ -303,7 +318,17 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'open'] },
-                        { $eq: ['$classification', 'likely_human'] }
+                        {
+                          $or: [
+                            { $eq: ['$classification', 'likely_human'] },
+                            {
+                              $and: [
+                                { $eq: ['$classification', 'proxy_or_mpp'] },
+                                { $in: ['$classificationReason', ['Gmail image proxy', 'Yahoo Mail image proxy']] }
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     },
                     '$occurredAt',
