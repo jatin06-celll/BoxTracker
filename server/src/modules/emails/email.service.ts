@@ -272,7 +272,7 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'open'] },
-                        { $ne: ['$classification', 'bot_or_scanner'] }
+                        { $eq: ['$classification', 'likely_human'] }
                       ]
                     },
                     1,
@@ -289,7 +289,7 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'click'] },
-                        { $ne: ['$classification', 'bot_or_scanner'] }
+                        { $eq: ['$classification', 'likely_human'] }
                       ]
                     },
                     1,
@@ -303,7 +303,7 @@ export async function listEmailHistory(
                     {
                       $and: [
                         { $eq: ['$eventType', 'open'] },
-                        { $ne: ['$classification', 'bot_or_scanner'] }
+                        { $eq: ['$classification', 'likely_human'] }
                       ]
                     },
                     '$occurredAt',

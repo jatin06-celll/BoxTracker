@@ -120,13 +120,13 @@ export async function getAnalyticsOverview(userId: string, query: DateBoundsInpu
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'open',
-      classification: { $ne: 'bot_or_scanner' },
+      classification: 'likely_human',
       ...eventDateMatch
     }),
     TrackingEvent.distinct('recipientId', {
       userId: ownerId,
       eventType: 'click',
-      classification: { $ne: 'bot_or_scanner' },
+      classification: 'likely_human',
       ...eventDateMatch
     }),
     Email.aggregate([
@@ -239,9 +239,9 @@ export async function getAnalyticsOverview(userId: string, query: DateBoundsInpu
       recordedOpenEvents: openStats.total,
       likelyHumanOpenEvents: openStats.likelyHuman,
       proxyOrBotOpenEvents: openStats.proxyOrBot,
-      uniqueRecipientsOpened: uniqueOpenRecipientsAllAgg.length,
+      uniqueRecipientsOpened: uniqueOpenRecipientsAgg.length,
       uniqueRecipientsOpenedLikelyHuman: uniqueOpenRecipientsAgg.length,
-      estimatedOpenRate: roundRate(uniqueOpenRecipientsAllAgg.length, deliveredRecipientsCount),
+      estimatedOpenRate: roundRate(uniqueOpenRecipientsAgg.length, deliveredRecipientsCount),
       recordedClickEvents: clickStats.total,
       likelyHumanClickEvents: clickStats.likelyHuman,
       uniqueRecipientsClicked: uniqueClickRecipientsAgg.length,
