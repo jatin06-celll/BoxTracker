@@ -37,6 +37,8 @@ export interface EmailItem {
   provider: 'gmail';
   status: 'queued' | 'sent' | 'partial_failure' | 'failed' | 'draft';
   trackingEnabled: boolean;
+  openTrackingEnabled?: boolean;
+  linkTrackingEnabled?: boolean;
   isDemo?: boolean;
   sentAt?: string;
   createdAt: string;

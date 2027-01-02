@@ -36,34 +36,48 @@ export async function prepareTrackedLinks(html: string, { dnsLookup }: { dnsLook
 }
 
 /**
- * Rewrites safe `<a href="...">` links to click-tracking redirect URLs and appends the 1x1 open pixel.
+ * Rewrites safe `<a href="...">` links to click-tracking redirect URLs and/or appends the 1x1 open pixel.
  */
 export function injectTrackingIntoHtml(
   html: string,
   {
     trackingBaseUrl,
     openToken,
-    linkIdByUrl
-  }: { trackingBaseUrl: string; openToken: string; linkIdByUrl: Map<string, string> }
+    linkIdByUrl,
+    trackOpens = true,
+    trackClicks = true
+  }: {
+    trackingBaseUrl: string;
+    openToken: string;
+    linkIdByUrl: Map<string, string>;
+    trackOpens?: boolean;
+    trackClicks?: boolean;
+  }
 ): string {
   const baseUrl = trackingBaseUrl.replace(/\/+$/, '');
   const hrefRegex = /<a\b([^>]*?)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')([^>]*)>/gi;
 
-  const rewrittenHtml = html.replace(hrefRegex, (fullMatch, before, dblHref, sglHref, after) => {
-    const rawHref = (dblHref ?? sglHref ?? '').trim();
-    if (!rawHref || rawHref.startsWith('#') || /^(mailto|tel):/i.test(rawHref)) {
-      return fullMatch;
-    }
-    try {
-      const normalized = new URL(rawHref).toString();
-      const linkId = linkIdByUrl.get(normalized);
-      if (!linkId) return fullMatch;
-      const clickUrl = `${baseUrl}/t/c/${encodeURIComponent(openToken)}/${encodeURIComponent(linkId)}`;
-      return `<a${before}href="${clickUrl}"${after}>`;
-    } catch {
-      return fullMatch;
-    }
-  });
+  const rewrittenHtml = trackClicks
+    ? html.replace(hrefRegex, (fullMatch, before, dblHref, sglHref, after) => {
+        const rawHref = (dblHref ?? sglHref ?? '').trim();
+        if (!rawHref || rawHref.startsWith('#') || /^(mailto|tel):/i.test(rawHref)) {
+          return fullMatch;
+        }
+        try {
+          const normalized = new URL(rawHref).toString();
+          const linkId = linkIdByUrl.get(normalized);
+          if (!linkId) return fullMatch;
+          const clickUrl = `${baseUrl}/t/c/${encodeURIComponent(openToken)}/${encodeURIComponent(linkId)}`;
+          return `<a${before}href="${clickUrl}"${after}>`;
+        } catch {
+          return fullMatch;
+        }
+      })
+    : html;
+
+  if (!trackOpens) {
+    return rewrittenHtml;
+  }
 
   const pixelUrl = `${baseUrl}/t/o/${encodeURIComponent(openToken)}`;
   const pixelTag = `<img src="${pixelUrl}" alt="" width="1" height="1" style="display:none;width:1px;height:1px;border:0;" />`;

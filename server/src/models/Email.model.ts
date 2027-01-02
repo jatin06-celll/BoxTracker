@@ -57,6 +57,14 @@ const emailSchema = new mongoose.Schema(
       type: Boolean,
       default: true
     },
+    openTrackingEnabled: {
+      type: Boolean,
+      default: true
+    },
+    linkTrackingEnabled: {
+      type: Boolean,
+      default: true
+    },
     trackedLinks: {
       type: [trackedLinkSchema],
       default: []

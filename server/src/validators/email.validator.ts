@@ -29,6 +29,8 @@ export const sendEmailSchema = z.object({
     .min(1, 'Email body cannot be empty')
     .max(200000, 'Email body is too large'),
   bodyText: z.string().max(200000).optional().default(''),
-  trackingEnabled: z.boolean().optional().default(true),
+  trackingEnabled: z.boolean().optional(),
+  openTrackingEnabled: z.boolean().optional(),
+  linkTrackingEnabled: z.boolean().optional(),
   idempotencyKey: z.string().trim().min(1).max(128).optional()
 });

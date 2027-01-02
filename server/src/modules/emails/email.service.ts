@@ -53,9 +53,15 @@ export async function sendEmail(userId: string, payload: any, env: EnvConfig, de
     subject,
     bodyHtml,
     bodyText = '',
-    trackingEnabled = true,
+    trackingEnabled,
+    openTrackingEnabled,
+    linkTrackingEnabled,
     idempotencyKey = null
   } = payload;
+
+  const trackOpens = openTrackingEnabled ?? trackingEnabled ?? true;
+  const trackClicks = linkTrackingEnabled ?? trackingEnabled ?? true;
+  const effectiveTrackingEnabled = trackOpens || trackClicks;
 
   // 1. Idempotency check
   if (idempotencyKey) {
@@ -99,7 +105,7 @@ export async function sendEmail(userId: string, payload: any, env: EnvConfig, de
 
   let trackedLinks: Array<{ linkId: string; destinationUrl: string }> = [];
   let linkIdByUrl = new Map<string, string>();
-  if (trackingEnabled) {
+  if (trackClicks) {
     const prepared = await prepareTrackedLinks(safeHtml, { dnsLookup: deps.dnsLookup });
     trackedLinks = prepared.trackedLinks;
     linkIdByUrl = prepared.linkIdByUrl;
@@ -116,7 +122,9 @@ export async function sendEmail(userId: string, payload: any, env: EnvConfig, de
       bodyHtml: safeHtml,
       bodyText,
       status: 'queued',
-      trackingEnabled,
+      trackingEnabled: effectiveTrackingEnabled,
+      openTrackingEnabled: trackOpens,
+      linkTrackingEnabled: trackClicks,
       trackedLinks,
       idempotencyKey: idempotencyKey || null
     });
@@ -151,11 +159,13 @@ export async function sendEmail(userId: string, payload: any, env: EnvConfig, de
 
   for (const recipientDoc of recipientDocs as any[]) {
     try {
-      const outboundHtml = trackingEnabled
+      const outboundHtml = effectiveTrackingEnabled
         ? injectTrackingIntoHtml(safeHtml, {
             trackingBaseUrl: env.TRACKING_BASE_URL || 'http://localhost:5000',
             openToken: recipientDoc.openToken,
-            linkIdByUrl
+            linkIdByUrl,
+            trackOpens,
+            trackClicks
           })
         : safeHtml;
 

@@ -12,6 +12,7 @@ import {
 import { Badge, type BadgeVariant, Button, EmptyState, Input, LoadingState, Modal, Table, type TableColumn } from '../../components/ui';
 import type { ConnectedAccount, EmailItem } from '../../types/api';
 import { formatDateTime } from '../../utils/dateFormat';
+import { useAuth } from '../auth/AuthContext';
 
 const STATUS_BADGE: Record<string, BadgeVariant> = {
   sent: 'success',
@@ -32,14 +33,17 @@ export function ComposePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const incomingDraft = location.state?.draft;
+  const defaultTracking = user?.preferences?.defaultTrackingEnabled ?? true;
 
   const [connectedAccountId, setConnectedAccountId] = useState('');
   const [recipientInput, setRecipientInput] = useState('');
   const [recipients, setRecipients] = useState<Array<{ email: string }>>([]);
   const [subject, setSubject] = useState(incomingDraft?.subject || '');
   const [bodyText, setBodyText] = useState(incomingDraft?.bodyText || '');
-  const [trackingEnabled, setTrackingEnabled] = useState(true);
+  const [openTrackingEnabled, setOpenTrackingEnabled] = useState(defaultTracking);
+  const [linkTrackingEnabled, setLinkTrackingEnabled] = useState(defaultTracking);
   const [idempotencyKey, setIdempotencyKey] = useState(() => generateIdempotencyKey());
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
@@ -171,7 +175,9 @@ export function ComposePage() {
         subject: subject.trim(),
         bodyHtml: htmlBody,
         bodyText,
-        trackingEnabled
+        trackingEnabled: openTrackingEnabled || linkTrackingEnabled,
+        openTrackingEnabled,
+        linkTrackingEnabled
       },
       key: idempotencyKey
     });
@@ -348,15 +354,27 @@ export function ComposePage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-            <label className="flex items-center gap-2 text-xs text-ink-secondary">
-              <input
-                type="checkbox"
-                checked={trackingEnabled}
-                onChange={(e) => setTrackingEnabled(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-border text-accent focus:ring-accent"
-              />
-              Enable open &amp; click tracking for this email
-            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-xs text-ink-secondary">
+                <input
+                  type="checkbox"
+                  checked={openTrackingEnabled}
+                  onChange={(e) => setOpenTrackingEnabled(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-border text-accent focus:ring-accent"
+                />
+                Track email opens
+              </label>
+
+              <label className="flex items-center gap-2 text-xs text-ink-secondary">
+                <input
+                  type="checkbox"
+                  checked={linkTrackingEnabled}
+                  onChange={(e) => setLinkTrackingEnabled(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-border text-accent focus:ring-accent"
+                />
+                Track link clicks
+              </label>
+            </div>
 
             <Button type="submit" variant="primary" size="md" loading={sendMutation.isPending}>
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
